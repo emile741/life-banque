@@ -15,7 +15,7 @@ programme, avec un profil de démonstration :
 | Champ | Valeur fictive |
 | --- | --- |
 | Nom d'utilisateur | `demo` |
-| Numéro de carte (connexion mobile/iOS) | `4556 1234 5678 9010` |
+| Numéro de carte (connexion mobile) | `4556 1234 5678 9010` |
 | Mot de passe | `demo1234` |
 | Question de récupération | « Quelle est ta couleur préférée ? » |
 | Réponse | `bleu` |
@@ -118,7 +118,7 @@ la date d'échéance, l'annulation et le calcul de prêt.
 6. Déconnectez-vous, puis récupérez l'accès du profil `demo`
    (réponse : `bleu`).
 
-## Version téléphone (iPhone / iOS)
+## Version téléphone (iPhone)
 
 Une version mobile utilisable sur iPhone est fournie : c'est une
 **application web installable** (aucun Mac ni compte Apple requis).
@@ -142,14 +142,9 @@ icônes). Le téléphone utilise la même base `banque.db` et les mêmes
 règles que la version console : un dépôt fait sur le téléphone est
 visible dans le programme en console, et inversement.
 
-Une **version iOS native en SwiftUI** (code complet : connexion,
-comptes, opérations, prêt, conversion) se trouve dans le dossier
-`ios/`, avec un guide Xcode dans `ios/README.md`. Elle se compile avec
-Xcode sur un Mac et parle au même serveur mobile.
-
 Limites à connaître : ce n'est pas une application native publiée sur
-l'App Store (il faudrait un Mac avec Xcode et un compte Apple pour
-cela). C'est une démo accessible en HTTP sur le réseau local seulement
+l'App Store. C'est une démo accessible en HTTP sur le réseau local
+seulement
 — ne jamais l'exposer sur Internet ni y saisir de vraies données.
 
 ## Avertissement
