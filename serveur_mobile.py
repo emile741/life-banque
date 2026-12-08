@@ -83,6 +83,7 @@ def compte_en_dict(compte) -> dict:
         "limiteDebitCents": compte.limite_debit_cents,
         "soldeMinimumCents": compte.solde_minimum_cents,
         "penaliteCents": compte.penalite_cents,
+        "fraisOperationCents": compte.frais_operation_cents,
         "statut": compte.statut,
     }
 

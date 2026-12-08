@@ -33,8 +33,8 @@ pour tester les refus d'opération).
 3. Consulter ses soldes et l'historique de chaque compte.
 4. Déposer de l'argent, retirer de l'argent, payer une facture (avec
    date d'échéance facultative) et transférer des fonds entre ses
-   comptes. Chaque paiement de facture ou virement coûte 1,00 de frais
-   d'opération.
+   comptes. Chaque paiement de facture ou virement coûte des frais
+   d'opération (1,00 ; 0,50 pour un compte étudiant).
 5. Simuler un prêt : mensualité, intérêts totaux, total des
    remboursements et échéancier (aucun montant n'est déposé au compte).
 6. Convertir des CAD/USD, en simulation seulement ou entre deux comptes.
@@ -46,6 +46,9 @@ pour tester les refus d'opération).
 - **Stockage : SQLite.** Une seule base `banque.db`, interrogée en SQL.
   Les opérations sont enregistrées dans des transactions : si une
   règle échoue, rien n'est modifié (aucune opération incomplète).
+- **Aucune suppression de données.** Les opérations ne sont jamais
+  supprimées : l'historique complet est conservé pour l'intégrité.
+  Seul le mot de passe d'un profil peut être modifié (récupération).
 - **Montants en cents entiers** dans la base, pour éviter les erreurs
   d'arrondi des nombres flottants.
 - **Taux de conversion fixe : 1 USD = 1,36 CAD**, sans frais ajouté.
@@ -57,11 +60,11 @@ pour tester les refus d'opération).
 
 ### Règles propres à chaque type de compte
 
-| Type | Limite par opération | Solde minimal | Pénalité |
-| --- | --- | --- | --- |
-| Courant | 1 000,00 | 0,00 | aucune |
-| Épargne | 2 000,00 | 100,00 | 5,00 si le solde passe sous le minimum |
-| Étudiant | 500,00 | 0,00 | aucune |
+| Type | Limite par opération | Solde minimal | Pénalité | Frais par opération |
+| --- | --- | --- | --- | --- |
+| Courant | 1 000,00 | 0,00 | aucune | 1,00 |
+| Épargne | 2 000,00 | 100,00 | 5,00 si le solde passe sous le minimum | 1,00 |
+| Étudiant | 500,00 | 0,00 | aucune | 0,50 |
 
 Aucun compte ne peut passer sous zéro : un retrait, une facture ou un
 virement supérieur au solde est refusé.

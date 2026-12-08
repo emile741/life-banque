@@ -396,7 +396,7 @@ $("btn-pay-bill").addEventListener("click", async (evenement) => {
   if (erreurMontant) { afficherMessage(element, erreurMontant); $("op-amount").focus(); return; }
   if (!window.confirm(
     `Payer ${montant} ${compte.devise} à ${payee} depuis « ${compte.nom} » ?\n` +
-    `Frais d'opération : 1,00 ${compte.devise}\n` +
+    `Frais d'opération : ${formaterArgent(compte.fraisOperationCents, compte.devise)}\n` +
     `Solde actuel : ${formaterArgent(compte.soldeCents, compte.devise)}`
   )) return;
   bouton.disabled = true;
@@ -432,7 +432,7 @@ $("btn-transfer").addEventListener("click", async (evenement) => {
     `${conversion ? "Convertir/transférer" : "Transférer"} ${montant} ${source.devise} ?\n` +
     `De : ${source.nom}\nVers : ${destination.nom} (${destination.devise})\n` +
     (conversion ? "Le montant reçu sera converti au taux fixe 1 USD = 1,36 CAD.\n" : "") +
-    `Frais d'opération : 1,00 ${source.devise}\n` +
+    `Frais d'opération : ${formaterArgent(source.fraisOperationCents, source.devise)}\n` +
     `Solde source actuel : ${formaterArgent(source.soldeCents, source.devise)}`
   )) return;
   bouton.disabled = true;

@@ -46,7 +46,6 @@ DEMO_NUMERO_CARTE = "4556123456789010"  # carte fictive de démonstration
 MONTANT_MAX_CENTS = 100_000_000      # 1 000 000,00 par opération
 PRET_MAX_CENTS = 5_000_000           # 50 000,00
 TAUX_PRET_MAX = Decimal("30")        # 30 % par année
-FRAIS_OPERATION_CENTS = 100          # 1,00 de frais par paiement de facture ou virement
 
 # Règles propres à chaque type de compte.
 # Les montants sont en cents de la devise du compte.
@@ -56,18 +55,21 @@ REGLES_COMPTES = {
         "limite_debit_cents": 100_000,     # 1 000,00 par opération
         "solde_minimum_cents": 0,
         "penalite_cents": 0,
+        "frais_operation_cents": 100,      # 1,00 par paiement ou virement
     },
     "epargne": {
         "etiquette": "Compte épargne",
         "limite_debit_cents": 200_000,     # 2 000,00 par opération
         "solde_minimum_cents": 10_000,     # solde minimal recommandé : 100,00
         "penalite_cents": 500,             # pénalité de 5,00
+        "frais_operation_cents": 100,      # 1,00 par paiement ou virement
     },
     "etudiant": {
         "etiquette": "Compte étudiant",
         "limite_debit_cents": 50_000,      # 500,00 par opération
         "solde_minimum_cents": 0,
         "penalite_cents": 0,
+        "frais_operation_cents": 50,       # 0,50 par paiement ou virement
     },
 }
 
@@ -128,6 +130,10 @@ class Compte:
     @property
     def etiquette_type(self) -> str:
         return REGLES_COMPTES[self.type_compte]["etiquette"]
+
+    @property
+    def frais_operation_cents(self) -> int:
+        return REGLES_COMPTES[self.type_compte]["frais_operation_cents"]
 
 
 @dataclass
@@ -1047,8 +1053,9 @@ class Banque:
 
         with self.conn:
             compte = self._compte_ou_erreur(compte_id, utilisateur_id)
+            frais = compte.frais_operation_cents
             _penalite, total_debite, apres = self.calculer_debit(
-                compte, montant_cents, FRAIS_OPERATION_CENTS
+                compte, montant_cents, frais
             )
             self.conn.execute(
                 "UPDATE comptes SET solde_cents = ? WHERE id = ?",
@@ -1056,7 +1063,10 @@ class Banque:
             )
             operation_id = self._enregistrer_operation(
                 compte_id, "paiement_facture", total_debite,
-                compte.solde_cents, apres, description, compte.devise,
+                compte.solde_cents, apres,
+                description
+                + (f" (frais {format_money(frais, compte.devise)})" if frais else ""),
+                compte.devise,
                 contrepartie_nom=beneficiaire, date_echeance=date_echeance,
             )
         return self._operation_par_id(operation_id)
@@ -1090,8 +1100,9 @@ class Banque:
             destination = self._compte_ou_erreur(
                 compte_destination_id, utilisateur_id
             )
+            frais = source.frais_operation_cents
             _penalite, total_source, apres_source = self.calculer_debit(
-                source, montant_source_cents, FRAIS_OPERATION_CENTS
+                source, montant_source_cents, frais
             )
             if destination.statut != "actif":
                 raise ErreurBancaire(
@@ -1127,7 +1138,8 @@ class Banque:
             operation_source = self._enregistrer_operation(
                 source.id, type_sortant, total_source,
                 source.solde_cents, apres_source,
-                f"{etiquette_sortante} {destination.nom}",
+                f"{etiquette_sortante} {destination.nom}"
+                + (f" (frais {format_money(frais, source.devise)})" if frais else ""),
                 source.devise, groupe_operation=groupe,
                 contrepartie_nom=destination.nom, taux_conversion=taux,
             )
@@ -1878,7 +1890,7 @@ class InterfaceBancaire:
             "Date d'échéance de la facture (AAAA-MM-JJ, vide = aucune) : "
         )
         montant, penalite, _total, apres = self._valider_debit_avec_saisie(
-            compte, "Montant de la facture : ", FRAIS_OPERATION_CENTS
+            compte, "Montant de la facture : ", compte.frais_operation_cents
         )
         details = f"Bénéficiaire : {beneficiaire}"
         if reference:
@@ -1887,7 +1899,7 @@ class InterfaceBancaire:
             details += f" | Échéance : {date_echeance}"
         resume = self._resume_debit(
             "Résumé du paiement de facture", compte, montant, penalite, apres,
-            details, frais=FRAIS_OPERATION_CENTS,
+            details, frais=compte.frais_operation_cents,
         )
         if not self.confirmer(resume):
             self.output_fn("Paiement annulé : le solde est inchangé.")
@@ -1920,7 +1932,7 @@ class InterfaceBancaire:
 
         montant, penalite, _total, apres_source = self._valider_debit_avec_saisie(
             source, f"Montant à transférer (en {source.devise}) : ",
-            FRAIS_OPERATION_CENTS,
+            source.frais_operation_cents,
         )
         montant_dest = convertir_cents(montant, source.devise, destination.devise)
         apres_dest = destination.solde_cents + montant_dest
@@ -1941,7 +1953,7 @@ class InterfaceBancaire:
                 f"  Pénalité sur la source : {format_money(penalite, source.devise)}"
             )
         lignes.append(
-            f"  Frais d'opération : {format_money(FRAIS_OPERATION_CENTS, source.devise)}"
+            f"  Frais d'opération : {format_money(source.frais_operation_cents, source.devise)}"
         )
         lignes.append(
             f"  Solde source après : {format_money(apres_source, source.devise)}"
