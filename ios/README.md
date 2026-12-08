@@ -1,95 +1,94 @@
-# Mini-Banque — version iOS native (SwiftUI)
+# Mini-Bank — native iOS version (SwiftUI)
 
-Code source complet d'une application iPhone en **SwiftUI**, qui utilise
-le même serveur et la même base que le programme Python du projet.
+Complete source code of an iPhone application in **SwiftUI**, which uses
+the same server and the same database as the project's Python program.
 
-> Important : une application iOS native se compile et s'installe avec
-> **Xcode sur un Mac** (Apple ne permet pas de la créer depuis Linux).
-> Sur l'ordinateur du projet (Linux), seule la version web mobile
-> (`serveur_mobile.py`, dossier `mobile/`) peut être lancée directement
-> depuis Safari sur l'iPhone. Ce dossier contient tout le code natif,
-> prêt à ouvrir dans Xcode.
+> Important: a native iOS application is compiled and installed with
+> **Xcode on a Mac** (Apple does not allow creating one from Linux).
+> On the project computer (Linux), only the mobile web version
+> (`mobile_server.py`, `mobile/` folder) can be launched directly
+> from Safari on the iPhone. This folder contains all the native code,
+> ready to open in Xcode.
 
-## Fichiers
+## Files
 
-| Fichier | Rôle |
+| File | Role |
 | --- | --- |
-| `MiniBanqueApp.swift` | Point d'entrée de l'app (`@main`) |
-| `ContentView.swift` | Tous les écrans : connexion, comptes, opérations, prêt, conversion |
-| `BanqueAPI.swift` | Client réseau vers `serveur_mobile.py` (session, opérations) |
-| `Models.swift` | Structures des données reçues du serveur |
-| `Config.swift` | Adresse du serveur — **à modifier si l'IP change** |
-| `Info-ajout-reseau-local.txt` | Réglage Xcode pour le réseau local |
+| `LifeBankApp.swift` | App entry point (`@main`) |
+| `ContentView.swift` | All screens: login, accounts, operations, loan, conversion |
+| `BankAPI.swift` | Network client for `mobile_server.py` (session, operations) |
+| `Models.swift` | Structures of the data received from the server |
+| `Config.swift` | Server address — **edit it if the IP changes** |
+| `Info-local-network.txt` | Xcode setting for the local network |
 
-L'écran d'accueil est celui d'une vraie application bancaire :
-logo **Life Banque** (fleur verte dessinée en natif), puis
-**numéro de carte bancaire + mot de passe** (carte de démo :
-`4556 1234 5678 9010` / `demo1234`). Après la connexion, le tableau de
-bord montre la carte bancaire Life Banque (numéro masqué), les soldes,
-l'historique des transactions (retraits, dépôts, virements…) et les
-onglets d'opérations : dépôt, retrait, paiement de facture, virement
-avec conversion automatique, ouverture de compte, simulateur de prêt
-et convertisseur CAD/USD. Chaque erreur du serveur (montant invalide,
-fonds insuffisants, compte bloqué…) s'affiche dans une alerte, sans
-fermer l'application.
+The home screen is that of a real banking application:
+**Life Bank** logo (green flower drawn natively), then
+**bank card number + password** (demo card:
+`4556 1234 5678 9010` / `demo1234`). After login, the dashboard shows
+the Life Bank bank card (masked number), the balances, the transaction
+history (withdrawals, deposits, transfers…) and the operation tabs:
+deposit, withdrawal, bill payment, transfer with automatic conversion,
+account opening, loan simulator and CAD/USD converter. Every server
+error (invalid amount, insufficient funds, blocked account…) is shown
+in an alert, without closing the application.
 
-## Lancer sur un Mac avec Xcode (environ 5 minutes)
+## Running on a Mac with Xcode (about 5 minutes)
 
-1. **Démarrer le serveur** sur l'ordinateur du projet, sur le même
-   Wi-Fi que le Mac et l'iPhone :
+1. **Start the server** on the project computer, on the same
+   Wi-Fi as the Mac and the iPhone:
 
    ```bash
-   python3 serveur_mobile.py --host 0.0.0.0 --port 8000
+   python3 mobile_server.py --host 0.0.0.0 --port 8000
    ```
 
-   Le serveur affiche l'adresse à utiliser, par exemple
+   The server displays the address to use, for example
    `http://172.30.115.243:8000`.
 
-2. **Mettre la bonne adresse dans l'app** : ouvrir `Config.swift` et
-   écrire l'adresse affichée à l'étape 1 dans `adresseServeur`.
+2. **Put the right address in the app**: open `Config.swift` and
+   write the address displayed in step 1 into `serverAddress`.
 
-3. **Créer le projet Xcode** : ouvrir Xcode → *Create New Project* →
-   iOS → *App* → nommer le produit `MiniBanque`, interface *SwiftUI*,
-   langage *Swift*, identifiant d'organisation au choix
-   (ex. `com.exemple.minibanque`). iOS Deployment Target : **16.0** ou plus.
+3. **Create the Xcode project**: open Xcode → *Create New Project* →
+   iOS → *App* → name the product `LifeBank`, interface *SwiftUI*,
+   language *Swift*, organization identifier of your choice
+   (e.g. `com.example.lifebank`). iOS Deployment Target: **16.0** or later.
 
-4. **Remplacer les fichiers générés** par ceux de ce dossier :
-   supprimer le `ContentView.swift` et le fichier d'app générés, puis
-   glisser `MiniBanqueApp.swift`, `ContentView.swift`, `BanqueAPI.swift`,
-   `Models.swift` et `Config.swift` dans le navigateur de projet Xcode
-   (cocher « Copy items if needed »).
+4. **Replace the generated files** with those of this folder:
+   delete the generated `ContentView.swift` and app file, then
+   drag `LifeBankApp.swift`, `ContentView.swift`, `BankAPI.swift`,
+   `Models.swift` and `Config.swift` into the Xcode project navigator
+   (check "Copy items if needed").
 
-5. **Autoriser le réseau local** : suivre les instructions de
-   `Info-ajout-reseau-local.txt` (clé
+5. **Allow the local network**: follow the instructions in
+   `Info-local-network.txt` (key
    `NSAppTransportSecurity` → `NSAllowsLocalNetworking` = YES),
-   sinon iOS bloquera les requêtes HTTP vers l'ordinateur.
+   otherwise iOS will block HTTP requests to the computer.
 
-6. **Signer et lancer** : onglet *Signing & Capabilities* de la cible →
-   cocher *Automatically manage signing* et choisir ton *Personal Team*
-   (compte Apple gratuit suffit pour un test sur ton propre iPhone).
-   Choisir un simulateur iPhone **ou** brancher ton iPhone, le débloquer
-   et faire confiance à l'ordinateur, puis cliquer sur ▶ *Run*.
+6. **Sign and run**: *Signing & Capabilities* tab of the target →
+   check *Automatically manage signing* and choose your *Personal Team*
+   (a free Apple account is enough for a test on your own iPhone).
+   Choose an iPhone simulator **or** plug in your iPhone, unlock it
+   and trust the computer, then click ▶ *Run*.
 
-7. Sur l'iPhone, si on demande l'autorisation pour le réseau local,
-   accepter. Se connecter avec la carte de démo
-   `4556 1234 5678 9010` et le mot de passe `demo1234`.
+7. On the iPhone, if authorization for the local network is requested,
+   accept. Log in with the demo card
+   `4556 1234 5678 9010` and the password `demo1234`.
 
-## Dépannage
+## Troubleshooting
 
-- **« Le serveur n'a pas répondu »** : le serveur Python n'est pas
-  démarré, ou l'iPhone n'est pas sur le même Wi-Fi, ou l'adresse dans
-  `Config.swift` n'est plus la bonne (l'IP a changé). Vérifier dans
-  Safari sur l'iPhone : l'adresse du serveur doit afficher la page
-  de connexion de la version web.
-- **L'app ne se lance pas sur l'iPhone réel** : vérifier l'étape 6
-  (équipe personnelle sélectionnée, iPhone débloqué et approuvé).
-- **Rien ne charge après la connexion** : s'assurer que la clé
-  `NSAllowsLocalNetworking` de l'étape 5 est bien ajoutée.
+- **"The server did not respond"**: the Python server is not
+  started, or the iPhone is not on the same Wi-Fi, or the address in
+  `Config.swift` is no longer the right one (the IP changed). Check in
+  Safari on the iPhone: the server address must display the login
+  page of the web version.
+- **The app does not launch on the real iPhone**: check step 6
+  (personal team selected, iPhone unlocked and approved).
+- **Nothing loads after login**: make sure the
+  `NSAllowsLocalNetworking` key from step 5 was added.
 
-## Version web mobile (sans Mac)
+## Mobile web version (without a Mac)
 
-Si aucun Mac n'est disponible, la version du dossier `mobile/` fait la
-même chose dans Safari sur iPhone et peut être ajoutée à l'écran
-d'accueil (**Partager → « Sur l'écran d'accueil »**) : c'est ce que
-`serveur_mobile.py` sert déjà. La version native SwiftUI ci-dessus
-sert si l'équipe veut livrer une vraie app iOS compilée par Xcode.
+If no Mac is available, the version in the `mobile/` folder does the
+same thing in Safari on iPhone and can be added to the home screen
+(**Share → "Add to Home Screen"**): that is what
+`mobile_server.py` already serves. The native SwiftUI version above
+is useful if the team wants to deliver a real iOS app compiled by Xcode.

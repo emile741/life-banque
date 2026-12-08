@@ -1,130 +1,130 @@
 import Foundation
 
-// MARK: - Modèles correspondant aux réponses JSON du serveur mobile
+// MARK: - Models matching the mobile server's JSON responses
 
-struct Utilisateur: Codable, Identifiable {
+struct User: Codable, Identifiable {
     let id: Int
-    let nomUtilisateur: String
-    let nomAffiche: String
-    let numeroCarte: String?
-    let numeroCarteMasque: String?
+    let username: String
+    let displayName: String
+    let cardNumber: String?
+    let maskedCardNumber: String?
 
-    /// Numéro masqué affiché sur la carte bancaire de l'app (•••• … 9010).
-    var numeroCarteMasqueTexte: String {
-        if let numeroCarteMasque { return numeroCarteMasque }
-        guard let numeroCarte else { return "••••" }
-        let chiffres = numeroCarte.filter { $0.isNumber }
-        guard chiffres.count > 4 else { return "••••" }
-        return "•••• •••• •••• \(chiffres.suffix(4))"
+    /// Masked number shown on the app's bank card (•••• … 9010).
+    var maskedCardText: String {
+        if let maskedCardNumber { return maskedCardNumber }
+        guard let cardNumber else { return "••••" }
+        let digits = cardNumber.filter { $0.isNumber }
+        guard digits.count > 4 else { return "••••" }
+        return "•••• •••• •••• \(digits.suffix(4))"
     }
 }
 
-struct Compte: Codable, Identifiable, Hashable {
+struct Account: Codable, Identifiable, Hashable {
     let id: Int
-    let nom: String
-    let typeCompte: String
-    let etiquetteType: String
-    let devise: String
-    let soldeCents: Int
-    let limiteDebitCents: Int
-    let soldeMinimumCents: Int
-    let penaliteCents: Int
-    let statut: String
+    let name: String
+    let accountType: String
+    let typeLabel: String
+    let currency: String
+    let balanceCents: Int
+    let debitLimitCents: Int
+    let minimumBalanceCents: Int
+    let penaltyCents: Int
+    let status: String
 
-    var estBloque: Bool { statut == "bloque" }
+    var isBlocked: Bool { status == "blocked" }
 
-    func soldeTexte() -> String {
-        return formateArgent(soldeCents, devise: devise)
+    func balanceText() -> String {
+        return formatMoney(balanceCents, currency: currency)
     }
 }
 
 struct Operation: Codable, Identifiable {
     let id: Int
-    let compteId: Int
+    let accountId: Int
     let type: String
-    let montantCents: Int
-    let soldeApresCents: Int
+    let amountCents: Int
+    let balanceAfterCents: Int
     let description: String
-    let devise: String
+    let currency: String
     let date: String
 
-    var estEntree: Bool {
-        type == "depot" || type == "virement_entrant" || type == "conversion_entrante"
+    var isIncoming: Bool {
+        type == "deposit" || type == "transfer_in" || type == "conversion_in"
     }
 }
 
-struct Echeance: Codable {
-    let mois: Int
-    let interetCents: Int
-    let capitalCents: Int
-    let paiementCents: Int
-    let soldeApresCents: Int
-}
-
-struct SimulationPret: Codable {
+struct Installment: Codable {
+    let month: Int
+    let interestCents: Int
     let principalCents: Int
-    let tauxAnnuelPourcent: String
-    let dureeMois: Int
-    let mensualiteCents: Int
-    let interetTotalCents: Int
+    let paymentCents: Int
+    let balanceAfterCents: Int
+}
+
+struct LoanSimulation: Codable {
+    let principalCents: Int
+    let annualRatePercent: String
+    let termMonths: Int
+    let monthlyPaymentCents: Int
+    let totalInterestCents: Int
     let totalCents: Int
-    let echeancier: [Echeance]
+    let schedule: [Installment]
 }
 
-// MARK: - Réponses complètes du serveur
+// MARK: - Complete server responses
 
-struct ReponseConnexion: Decodable {
+struct LoginResponse: Decodable {
     let token: String
-    let utilisateur: Utilisateur
-    let comptes: [Compte]
+    let user: User
+    let accounts: [Account]
 }
 
-struct ReponseComptes: Decodable {
-    let comptes: [Compte]
+struct AccountsResponse: Decodable {
+    let accounts: [Account]
 }
 
-struct ReponseHistorique: Decodable {
+struct HistoryResponse: Decodable {
     let operations: [Operation]
 }
 
-struct ReponseOperation: Decodable {
+struct OperationResponse: Decodable {
     let ok: Bool?
     let message: String?
-    let comptes: [Compte]?
-    let compte: Compte?
+    let accounts: [Account]?
+    let account: Account?
 }
 
-struct ReponseUtilisateur: Decodable {
-    let utilisateur: Utilisateur
+struct UserResponse: Decodable {
+    let user: User
 }
 
-struct ReponseQuestion: Decodable {
+struct QuestionResponse: Decodable {
     let question: String
 }
 
-struct ReponsePret: Decodable {
-    let simulation: SimulationPret
+struct LoanResponse: Decodable {
+    let simulation: LoanSimulation
 }
 
-struct ReponseConversion: Decodable {
-    let montantCents: Int
-    let convertiCents: Int
+struct ConversionResponse: Decodable {
+    let amountCents: Int
+    let convertedCents: Int
     let from: String
     let to: String
-    let taux: String
+    let rate: String
 }
 
-struct ReponseErreur: Decodable {
+struct ErrorResponse: Decodable {
     let error: String
 }
 
-// MARK: - Formatage d'argent (les montants arrivent en cents)
+// MARK: - Money formatting (amounts arrive in cents)
 
-func formateArgent(_ cents: Int, devise: String) -> String {
-    let formateur = NumberFormatter()
-    formateur.numberStyle = .currency
-    formateur.currencyCode = devise
-    formateur.locale = Locale(identifier: "fr_CA")
-    let valeur = Double(cents) / 100.0
-    return formateur.string(from: NSNumber(value: valeur)) ?? "\(valeur) \(devise)"
+func formatMoney(_ cents: Int, currency: String) -> String {
+    let formatter = NumberFormatter()
+    formatter.numberStyle = .currency
+    formatter.currencyCode = currency
+    formatter.locale = Locale(identifier: "en_CA")
+    let value = Double(cents) / 100.0
+    return formatter.string(from: NSNumber(value: value)) ?? "\(value) \(currency)"
 }

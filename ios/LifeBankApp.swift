@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct MiniBanqueApp: App {
+struct LifeBankApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()

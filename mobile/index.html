@@ -1,191 +1,191 @@
 <!doctype html>
-<html lang="fr-CA">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Life Banque — application mobile</title>
-  <meta name="description" content="Mini-service bancaire fictif pour étudiantes et étudiants. Démonstration seulement : aucun argent réel.">
+  <title>Life Bank — mobile app</title>
+  <meta name="description" content="Fictional mini banking service for students. Demonstration only: no real money.">
   <meta name="theme-color" content="#0f766e">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="Life Banque">
+  <meta name="apple-mobile-web-app-title" content="Life Bank">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon-192.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="entete">
-    <img class="logo-img logo-entete" src="logo.png" alt="Logo Life Banque : fleur verte">
+  <header class="header">
+    <img class="logo-img header-logo" src="logo.png" alt="Life Bank logo: green flower">
     <div>
-      <h1>Life Banque</h1>
-      <p>Application téléphone · démonstration fictive</p>
+      <h1>Life Bank</h1>
+      <p>Phone app · fictional demonstration</p>
     </div>
   </header>
 
   <main>
-    <!-- Connexion -->
-    <section id="ecran-connexion" class="carte">
-      <div class="hero-login">
-        <img src="logo.png" alt="Logo Life Banque : fleur verte">
-        <h2>Life Banque</h2>
-        <p>Votre argent, en toute simplicité.</p>
+    <!-- Login -->
+    <section id="login-screen" class="card">
+      <div class="login-hero">
+        <img src="logo.png" alt="Life Bank logo: green flower">
+        <h2>Life Bank</h2>
+        <p>Your money, made simple.</p>
       </div>
-      <div id="message-connexion" class="message" role="alert" hidden></div>
+      <div id="login-message" class="message" role="alert" hidden></div>
 
-      <label for="login-card">Numéro de carte bancaire</label>
+      <label for="login-card">Bank card number</label>
       <input id="login-card" name="cardNumber" inputmode="numeric" autocomplete="cc-number"
              maxlength="23" value="4556 1234 5678 9010">
 
-      <label for="login-password">Mot de passe</label>
+      <label for="login-password">Password</label>
       <input id="login-password" name="password" type="password" autocomplete="current-password" value="demo1234">
 
-      <button id="btn-login" class="primaire" type="button">Se connecter</button>
-      <p class="aide">Carte de démonstration : <strong>4556 1234 5678 9010</strong> · mot de passe <strong>demo1234</strong></p>
+      <button id="btn-login" class="primary" type="button">Log in</button>
+      <p class="hint">Demo card: <strong>4556 1234 5678 9010</strong> · password <strong>demo1234</strong></p>
 
-      <details class="bloc-replie">
-        <summary>Créer un profil fictif</summary>
-        <label for="create-display">Nom affiché</label>
-        <input id="create-display" autocomplete="name" placeholder="Marie Tremblay">
-        <label for="create-username">Nom d'utilisateur</label>
-        <input id="create-username" autocomplete="username" placeholder="marie.tremblay">
-        <label for="create-password">Mot de passe (8 caractères minimum)</label>
+      <details class="collapsible">
+        <summary>Create a fictional profile</summary>
+        <label for="create-display">Display name</label>
+        <input id="create-display" autocomplete="name" placeholder="Mary Tremblay">
+        <label for="create-username">Username</label>
+        <input id="create-username" autocomplete="username" placeholder="mary.tremblay">
+        <label for="create-password">Password (8 characters minimum)</label>
         <input id="create-password" type="password" autocomplete="new-password">
-        <label for="create-question">Question de récupération inventée</label>
-        <input id="create-question" placeholder="Quelle est ta couleur préférée ?">
-        <label for="create-answer">Réponse</label>
-        <input id="create-answer" placeholder="bleu">
-        <button id="btn-create" class="secondaire" type="button">Créer le profil</button>
+        <label for="create-question">Made-up recovery question</label>
+        <input id="create-question" placeholder="What is your favorite color?">
+        <label for="create-answer">Answer</label>
+        <input id="create-answer" placeholder="blue">
+        <button id="btn-create" class="secondary" type="button">Create the profile</button>
       </details>
 
-      <details class="bloc-replie">
-        <summary>Mot de passe oublié ?</summary>
-        <label for="recover-username">Nom d'utilisateur</label>
+      <details class="collapsible">
+        <summary>Forgot your password?</summary>
+        <label for="recover-username">Username</label>
         <input id="recover-username" placeholder="demo">
-        <button id="btn-recover-question" class="secondaire" type="button">Voir ma question</button>
-        <p id="recover-question" class="question-recuperation" hidden></p>
-        <label for="recover-answer">Ta réponse</label>
-        <input id="recover-answer" placeholder="bleu">
-        <label for="recover-new-password">Nouveau mot de passe</label>
+        <button id="btn-recover-question" class="secondary" type="button">See my question</button>
+        <p id="recover-question" class="recovery-question" hidden></p>
+        <label for="recover-answer">Your answer</label>
+        <input id="recover-answer" placeholder="blue">
+        <label for="recover-new-password">New password</label>
         <input id="recover-new-password" type="password" autocomplete="new-password">
-        <button id="btn-recover-reset" class="secondaire" type="button">Réinitialiser le mot de passe</button>
+        <button id="btn-recover-reset" class="secondary" type="button">Reset the password</button>
       </details>
     </section>
 
-    <!-- Application connectée -->
-    <section id="ecran-principal" hidden>
-      <div class="carte barre-session">
+    <!-- Logged-in app -->
+    <section id="main-screen" hidden>
+      <div class="card session-bar">
         <div>
           <strong id="user-name">Session</strong>
-          <div id="totals" class="totaux"></div>
+          <div id="totals" class="totals"></div>
         </div>
-        <button id="btn-logout" class="petit" type="button">Quitter</button>
+        <button id="btn-logout" class="small" type="button">Leave</button>
       </div>
 
-      <div id="message-principal" class="message" role="alert" hidden></div>
+      <div id="main-message" class="message" role="alert" hidden></div>
 
-      <section class="carte">
-        <h2>Mes comptes</h2>
-        <div id="accounts" class="comptes"></div>
-        <p id="no-account" class="aide" hidden>Aucun compte pour le moment. Ouvre-en un ci-dessous.</p>
+      <section class="card">
+        <h2>My accounts</h2>
+        <div id="accounts" class="accounts"></div>
+        <p id="no-account" class="hint" hidden>No account yet. Open one below.</p>
       </section>
 
-      <section class="carte" id="carte-operation">
-        <div id="bank-card" class="carte-bancaire" hidden>
-          <div class="carte-haut">
-            <span class="carte-marque"><img src="logo.png" alt=""> Life Banque</span>
-            <span>Débit</span>
+      <section class="card" id="operation-card">
+        <div id="bank-card" class="bank-card" hidden>
+          <div class="card-top">
+            <span class="card-brand"><img src="logo.png" alt=""> Life Bank</span>
+            <span>Debit</span>
           </div>
-          <div id="bank-card-number" class="carte-numero"></div>
-          <div class="carte-bas">
+          <div id="bank-card-number" class="card-number"></div>
+          <div class="card-bottom">
             <span id="bank-card-holder"></span>
             <span id="bank-card-balance"></span>
           </div>
         </div>
-        <h2 id="selected-title">Opération</h2>
-        <p id="selected-balance" class="solde-selectionne"></p>
+        <h2 id="selected-title">Operation</h2>
+        <p id="selected-balance" class="selected-balance"></p>
 
-        <label for="op-amount">Montant ($)</label>
-        <input id="op-amount" inputmode="decimal" placeholder="10,00" autocomplete="off">
+        <label for="op-amount">Amount ($)</label>
+        <input id="op-amount" inputmode="decimal" placeholder="10.00" autocomplete="off">
 
-        <div class="rangee-boutons">
-          <button id="btn-deposit" class="primaire" type="button">Déposer</button>
-          <button id="btn-withdraw" class="secondaire" type="button">Retirer</button>
+        <div class="button-row">
+          <button id="btn-deposit" class="primary" type="button">Deposit</button>
+          <button id="btn-withdraw" class="secondary" type="button">Withdraw</button>
         </div>
 
-        <h3>Payer une facture</h3>
-        <label for="bill-payee">Bénéficiaire</label>
-        <input id="bill-payee" placeholder="Hydro-Québec (fictif)">
-        <label for="bill-reference">Référence (facultatif)</label>
+        <h3>Pay a bill</h3>
+        <label for="bill-payee">Payee</label>
+        <input id="bill-payee" placeholder="Hydro-Quebec (fictional)">
+        <label for="bill-reference">Reference (optional)</label>
         <input id="bill-reference" placeholder="F-2026-001">
-        <button id="btn-pay-bill" class="secondaire pleine-largeur" type="button">Payer la facture</button>
+        <button id="btn-pay-bill" class="secondary full-width" type="button">Pay the bill</button>
 
-        <h3>Transférer ou convertir entre mes comptes</h3>
-        <label for="transfer-destination">Compte de destination</label>
+        <h3>Transfer or convert between my accounts</h3>
+        <label for="transfer-destination">Destination account</label>
         <select id="transfer-destination"></select>
-        <button id="btn-transfer" class="secondaire pleine-largeur" type="button">Transférer</button>
-        <p class="aide">Si les devises sont différentes, le montant est converti au taux fixe (1 USD = 1,36 CAD) et le résumé s’affiche avant la confirmation.</p>
+        <button id="btn-transfer" class="secondary full-width" type="button">Transfer</button>
+        <p class="hint">If the currencies differ, the amount is converted at the fixed rate (1 USD = 1.36 CAD) and the summary is shown before confirmation.</p>
       </section>
 
-      <section class="carte">
-        <h2>Ouvrir un compte</h2>
-        <label for="new-account-name">Nom (facultatif)</label>
-        <input id="new-account-name" placeholder="Compte courant CAD">
+      <section class="card">
+        <h2>Open an account</h2>
+        <label for="new-account-name">Name (optional)</label>
+        <input id="new-account-name" placeholder="Checking account CAD">
         <label for="new-account-type">Type</label>
         <select id="new-account-type">
-          <option value="courant">Compte courant — limite 1 000,00</option>
-          <option value="epargne">Compte épargne — min. 100,00, pénalité 5,00</option>
-          <option value="etudiant">Compte étudiant — limite 500,00</option>
+          <option value="checking">Checking account — limit 1,000.00</option>
+          <option value="savings">Savings account — min. 100.00, penalty 5.00</option>
+          <option value="student">Student account — limit 500.00</option>
         </select>
-        <label for="new-account-currency">Devise</label>
+        <label for="new-account-currency">Currency</label>
         <select id="new-account-currency">
-          <option value="CAD">CAD — dollars canadiens</option>
-          <option value="USD">USD — dollars américains</option>
+          <option value="CAD">CAD — Canadian dollars</option>
+          <option value="USD">USD — US dollars</option>
         </select>
-        <label for="new-account-deposit">Dépôt initial</label>
-        <input id="new-account-deposit" inputmode="decimal" placeholder="0,00">
-        <button id="btn-open-account" class="primaire pleine-largeur" type="button">Ouvrir le compte</button>
+        <label for="new-account-deposit">Initial deposit</label>
+        <input id="new-account-deposit" inputmode="decimal" placeholder="0.00">
+        <button id="btn-open-account" class="primary full-width" type="button">Open the account</button>
       </section>
 
-      <section class="carte">
-        <h2>Simuler un prêt</h2>
-        <label for="loan-principal">Montant du prêt (CAD)</label>
-        <input id="loan-principal" inputmode="decimal" placeholder="12 000,00">
-        <label for="loan-rate">Taux annuel (%)</label>
+      <section class="card">
+        <h2>Simulate a loan</h2>
+        <label for="loan-principal">Loan amount (CAD)</label>
+        <input id="loan-principal" inputmode="decimal" placeholder="12,000.00">
+        <label for="loan-rate">Annual rate (%)</label>
         <input id="loan-rate" inputmode="decimal" placeholder="12">
-        <label for="loan-months">Durée (mois, 6 à 120)</label>
+        <label for="loan-months">Term (months, 6 to 120)</label>
         <input id="loan-months" inputmode="numeric" placeholder="12">
-        <button id="btn-loan-calculate" class="primaire pleine-largeur" type="button">Calculer</button>
-        <pre id="loan-result" class="resultat" hidden></pre>
-        <button id="btn-loan-save" class="secondaire pleine-largeur" type="button" hidden>Enregistrer cette simulation</button>
-        <p class="aide">Simulation seulement : aucun montant n’est déposé au compte.</p>
+        <button id="btn-loan-calculate" class="primary full-width" type="button">Calculate</button>
+        <pre id="loan-result" class="result" hidden></pre>
+        <button id="btn-loan-save" class="secondary full-width" type="button" hidden>Save this simulation</button>
+        <p class="hint">Simulation only: no amount is deposited into the account.</p>
       </section>
 
-      <section class="carte">
-        <h2>Convertisseur CAD / USD</h2>
-        <label for="convert-direction">Sens</label>
+      <section class="card">
+        <h2>CAD / USD converter</h2>
+        <label for="convert-direction">Direction</label>
         <select id="convert-direction">
           <option value="CAD-USD">CAD → USD</option>
           <option value="USD-CAD">USD → CAD</option>
         </select>
-        <label for="convert-amount">Montant</label>
-        <input id="convert-amount" inputmode="decimal" placeholder="100,00">
-        <button id="btn-convert" class="primaire pleine-largeur" type="button">Convertir (simulation)</button>
-        <p id="convert-result" class="resultat-ligne" hidden></p>
-        <p class="aide">Taux fixe de l’équipe : 1 USD = 1,36 CAD. Pour déplacer de l’argent, utilise le transfert entre comptes ci-dessus.</p>
+        <label for="convert-amount">Amount</label>
+        <input id="convert-amount" inputmode="decimal" placeholder="100.00">
+        <button id="btn-convert" class="primary full-width" type="button">Convert (simulation)</button>
+        <p id="convert-result" class="result-line" hidden></p>
+        <p class="hint">Team's fixed rate: 1 USD = 1.36 CAD. To move money, use the transfer between accounts above.</p>
       </section>
 
-      <section class="carte">
-        <h2>Historique</h2>
-        <ul id="history" class="historique"></ul>
-        <p id="no-history" class="aide" hidden>Aucune opération pour ce compte.</p>
+      <section class="card">
+        <h2>History</h2>
+        <ul id="history" class="history-list"></ul>
+        <p id="no-history" class="hint" hidden>No operation for this account.</p>
       </section>
     </section>
   </main>
 
   <footer>
-    <p>Données fictives de démonstration.<br>Aucun argent réel, aucun vrai mot de passe.</p>
+    <p>Fictional demonstration data.<br>No real money, no real password.</p>
   </footer>
 
   <script src="app.js" defer></script>

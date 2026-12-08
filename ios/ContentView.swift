@@ -1,32 +1,32 @@
 import SwiftUI
 
-// MARK: - Racine : connexion ou application principale
+// MARK: - Root: login or main app
 
 struct ContentView: View {
-    @StateObject private var api = BanqueAPI()
+    @StateObject private var api = BankAPI()
 
     var body: some View {
         Group {
             if api.token != nil {
-                VuePrincipale(api: api)
+                MainView(api: api)
             } else {
-                VueConnexion(api: api)
+                LoginView(api: api)
             }
         }
         .task {
-            await api.restaurerSession()
+            await api.restoreSession()
         }
     }
 }
 
-// MARK: - Logo Life Banque (fleur verte dessinée en natif)
+// MARK: - Life Bank logo (green flower drawn natively)
 
-struct LogoLifeBanque: View {
-    var taille: CGFloat = 96
-    var clair: Bool = false
+struct LifeBankLogo: View {
+    var size: CGFloat = 96
+    var light: Bool = false
 
-    private var couleurs: [Color] {
-        if clair {
+    private var colors: [Color] {
+        if light {
             return [.white, Color(red: 0.72, green: 1.0, blue: 0.82)]
         }
         return [
@@ -37,73 +37,73 @@ struct LogoLifeBanque: View {
 
     var body: some View {
         ZStack {
-            // Tige
+            // Stem
             Capsule()
-                .fill(clair ? Color.white : Color(red: 0.08, green: 0.45, blue: 0.24))
-                .frame(width: taille * 0.07, height: taille * 0.42)
-                .offset(y: taille * 0.30)
+                .fill(light ? Color.white : Color(red: 0.08, green: 0.45, blue: 0.24))
+                .frame(width: size * 0.07, height: size * 0.42)
+                .offset(y: size * 0.30)
                 .rotationEffect(.degrees(6))
-            // Feuille
+            // Leaf
             Ellipse()
-                .fill(clair ? Color.white.opacity(0.85) : Color(red: 0.13, green: 0.77, blue: 0.37))
-                .frame(width: taille * 0.30, height: taille * 0.14)
-                .offset(x: taille * 0.16, y: taille * 0.22)
+                .fill(light ? Color.white.opacity(0.85) : Color(red: 0.13, green: 0.77, blue: 0.37))
+                .frame(width: size * 0.30, height: size * 0.14)
+                .offset(x: size * 0.16, y: size * 0.22)
                 .rotationEffect(.degrees(-28))
-            // Pétales
+            // Petals
             ForEach(0..<8) { index in
                 Ellipse()
-                    .fill(couleurs[index % 2])
-                    .frame(width: taille * 0.20, height: taille * 0.38)
-                    .offset(y: -taille * 0.24)
+                    .fill(colors[index % 2])
+                    .frame(width: size * 0.20, height: size * 0.38)
+                    .offset(y: -size * 0.24)
                     .rotationEffect(.degrees(Double(index) * 45))
             }
-            // Cœur de la fleur
+            // Flower center
             Circle()
                 .fill(Color(red: 0.98, green: 0.80, blue: 0.08))
-                .frame(width: taille * 0.20, height: taille * 0.20)
+                .frame(width: size * 0.20, height: size * 0.20)
                 .overlay(
-                    Circle().stroke(Color(red: 0.08, green: 0.45, blue: 0.24), lineWidth: max(1, taille * 0.02))
+                    Circle().stroke(Color(red: 0.08, green: 0.45, blue: 0.24), lineWidth: max(1, size * 0.02))
                 )
         }
-        .frame(width: taille, height: taille)
+        .frame(width: size, height: size)
     }
 }
 
-// MARK: - Connexion, création de profil et récupération
+// MARK: - Login, profile creation and recovery
 
-struct VueConnexion: View {
-    @ObservedObject var api: BanqueAPI
+struct LoginView: View {
+    @ObservedObject var api: BankAPI
 
-    @State private var nomUtilisateur = "demo"
-    @State private var numeroCarte = "4556 1234 5678 9010"
-    @State private var motDePasse = "demo1234"
-    @State private var erreur: String?
-    @State private var info: String?
+    @State private var username = "demo"
+    @State private var cardNumber = "4556 1234 5678 9010"
+    @State private var password = "demo1234"
+    @State private var errorMessage: String?
+    @State private var infoMessage: String?
 
-    // Création de profil
-    @State private var nouveauNom = ""
-    @State private var nouveauUtilisateur = ""
-    @State private var nouveauMotDePasse = ""
-    @State private var nouveauMotDePasseConfirmation = ""
-    @State private var nouvelleQuestion = ""
-    @State private var nouvelleReponse = ""
+    // Profile creation
+    @State private var newDisplayName = ""
+    @State private var newUsername = ""
+    @State private var newPassword = ""
+    @State private var newPasswordConfirmation = ""
+    @State private var newQuestion = ""
+    @State private var newAnswer = ""
 
-    // Récupération
-    @State private var utilisateurRecuperation = ""
-    @State private var questionRecuperation = ""
-    @State private var reponseRecuperation = ""
-    @State private var motDePasseRecuperation = ""
+    // Recovery
+    @State private var recoveryUsername = ""
+    @State private var recoveryQuestion = ""
+    @State private var recoveryAnswer = ""
+    @State private var recoveryNewPassword = ""
 
     var body: some View {
         NavigationStack {
             Form {
                 Section {
                     VStack(spacing: 6) {
-                        LogoLifeBanque(taille: 104)
-                        Text("Life Banque")
+                        LifeBankLogo(size: 104)
+                        Text("Life Bank")
                             .font(.title2)
                             .fontWeight(.bold)
-                        Text("Votre argent, en toute simplicité.")
+                        Text("Your money, made simple.")
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                     }
@@ -112,197 +112,197 @@ struct VueConnexion: View {
                     .listRowBackground(Color.clear)
                 }
 
-                Section("Connexion") {
-                    TextField("Numéro de carte bancaire", text: $numeroCarte)
+                Section("Login") {
+                    TextField("Bank card number", text: $cardNumber)
                         .keyboardType(.numberPad)
                         .textContentType(.creditCardNumber)
-                    SecureField("Mot de passe", text: $motDePasse)
+                    SecureField("Password", text: $password)
                         .textContentType(.password)
-                    Button("Se connecter") {
-                        Task { await seConnecter() }
+                    Button("Log in") {
+                        Task { await logIn() }
                     }
                     .fontWeight(.semibold)
-                    Text("Carte de démo : 4556 1234 5678 9010 · mot de passe demo1234")
+                    Text("Demo card: 4556 1234 5678 9010 · password demo1234")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
 
-                Section("Créer un profil fictif") {
-                    TextField("Nom affiché", text: $nouveauNom)
-                    TextField("Nom d'utilisateur", text: $nouveauUtilisateur)
+                Section("Create a fictional profile") {
+                    TextField("Display name", text: $newDisplayName)
+                    TextField("Username", text: $newUsername)
                         .autocapitalization(.none)
                         .disableAutocorrection(true)
-                    SecureField("Mot de passe (8+ caractères)", text: $nouveauMotDePasse)
+                    SecureField("Password (8+ characters)", text: $newPassword)
                         .textContentType(.newPassword)
-                    SecureField("Confirme le mot de passe", text: $nouveauMotDePasseConfirmation)
+                    SecureField("Confirm the password", text: $newPasswordConfirmation)
                         .textContentType(.newPassword)
-                    TextField("Question de récupération", text: $nouvelleQuestion)
-                    TextField("Réponse", text: $nouvelleReponse)
-                    Button("Créer le profil") {
-                        Task { await creerProfil() }
+                    TextField("Recovery question", text: $newQuestion)
+                    TextField("Answer", text: $newAnswer)
+                    Button("Create the profile") {
+                        Task { await createProfile() }
                     }
                 }
 
-                Section("Mot de passe oublié") {
-                    TextField("Nom d'utilisateur", text: $utilisateurRecuperation)
+                Section("Forgot your password?") {
+                    TextField("Username", text: $recoveryUsername)
                         .autocapitalization(.none)
                         .disableAutocorrection(true)
-                    Button("Voir ma question") {
-                        Task { await voirQuestion() }
+                    Button("See my question") {
+                        Task { await showQuestion() }
                     }
-                    if !questionRecuperation.isEmpty {
-                        Text("Question : \(questionRecuperation)")
+                    if !recoveryQuestion.isEmpty {
+                        Text("Question: \(recoveryQuestion)")
                             .fontWeight(.semibold)
                     }
-                    TextField("Ta réponse", text: $reponseRecuperation)
-                    SecureField("Nouveau mot de passe", text: $motDePasseRecuperation)
+                    TextField("Your answer", text: $recoveryAnswer)
+                    SecureField("New password", text: $recoveryNewPassword)
                         .textContentType(.newPassword)
-                    Button("Réinitialiser le mot de passe") {
-                        Task { await reinitialiser() }
+                    Button("Reset the password") {
+                        Task { await resetPassword() }
                     }
                 }
 
                 Section {
-                    Text("Serveur : \(Config.adresseServeur)")
+                    Text("Server: \(Config.serverAddress)")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
-                    Text("L'ordinateur et le téléphone doivent être sur le même Wi-Fi, et le serveur mobile doit fonctionner sur l'ordinateur.")
+                    Text("The computer and the phone must be on the same Wi-Fi, and the mobile server must be running on the computer.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
-                    if let info {
-                        Text(info)
+                    if let infoMessage {
+                        Text(infoMessage)
                             .font(.footnote)
                             .foregroundStyle(.green)
                     }
                 }
             }
-            .navigationTitle("Life Banque")
+            .navigationTitle("Life Bank")
         }
         .alert(
-            "Problème",
+            "Problem",
             isPresented: Binding(
-                get: { erreur != nil },
-                set: { if !$0 { erreur = nil } }
+                get: { errorMessage != nil },
+                set: { if !$0 { errorMessage = nil } }
             )
         ) {
             Button("OK", role: .cancel) { }
         } message: {
-            Text(erreur ?? "")
+            Text(errorMessage ?? "")
         }
     }
 
-    private func seConnecter() async {
-        let chiffres = numeroCarte.filter { $0.isNumber }
-        guard chiffres.count >= 13 else {
-            erreur = "Numéro de carte invalide : il doit avoir au moins 13 chiffres."
+    private func logIn() async {
+        let digits = cardNumber.filter { $0.isNumber }
+        guard digits.count >= 13 else {
+            errorMessage = "Invalid card number: it must have at least 13 digits."
             return
         }
         do {
-            try await api.connecterParCarte(
-                numeroCarte: numeroCarte,
-                motDePasse: motDePasse
+            try await api.loginWithCard(
+                cardNumber: cardNumber,
+                password: password
             )
         } catch {
-            erreur = error.localizedDescription
+            errorMessage = error.localizedDescription
         }
     }
 
-    private func creerProfil() async {
-        guard nouveauMotDePasse.count >= 8 else {
-            erreur = "Le mot de passe doit avoir au moins 8 caractères."
+    private func createProfile() async {
+        guard newPassword.count >= 8 else {
+            errorMessage = "The password must be at least 8 characters long."
             return
         }
-        guard nouveauMotDePasse == nouveauMotDePasseConfirmation else {
-            erreur = "Les deux mots de passe ne correspondent pas."
+        guard newPassword == newPasswordConfirmation else {
+            errorMessage = "The two passwords do not match."
             return
         }
         do {
-            let cree = try await api.creerProfil(
-                nomAffiche: nouveauNom,
-                nomUtilisateur: nouveauUtilisateur,
-                motDePasse: nouveauMotDePasse,
-                question: nouvelleQuestion,
-                reponse: nouvelleReponse
+            let created = try await api.createProfile(
+                displayName: newDisplayName,
+                username: newUsername,
+                password: newPassword,
+                question: newQuestion,
+                answer: newAnswer
             )
-            nomUtilisateur = nouveauUtilisateur
-            if let carteCreee = cree.numeroCarte {
-                numeroCarte = carteCreee
+            username = newUsername
+            if let createdCard = created.cardNumber {
+                cardNumber = createdCard
             }
-            motDePasse = nouveauMotDePasse
-            info = "Profil créé. Tu peux te connecter ci-dessus avec ta nouvelle carte."
+            password = newPassword
+            infoMessage = "Profile created. You can log in above with your new card."
         } catch {
-            erreur = error.localizedDescription
+            errorMessage = error.localizedDescription
         }
     }
 
-    private func voirQuestion() async {
+    private func showQuestion() async {
         do {
-            questionRecuperation = try await api.questionDeRecuperation(
-                nomUtilisateur: utilisateurRecuperation.trimmingCharacters(in: .whitespaces)
+            recoveryQuestion = try await api.recoveryQuestion(
+                username: recoveryUsername.trimmingCharacters(in: .whitespaces)
             )
         } catch {
-            erreur = error.localizedDescription
+            errorMessage = error.localizedDescription
         }
     }
 
-    private func reinitialiser() async {
+    private func resetPassword() async {
         do {
-            try await api.reinitialiserMotDePasse(
-                nomUtilisateur: utilisateurRecuperation.trimmingCharacters(in: .whitespaces),
-                reponse: reponseRecuperation,
-                nouveauMotDePasse: motDePasseRecuperation
+            try await api.resetPassword(
+                username: recoveryUsername.trimmingCharacters(in: .whitespaces),
+                answer: recoveryAnswer,
+                newPassword: recoveryNewPassword
             )
-            nomUtilisateur = utilisateurRecuperation
-            motDePasse = motDePasseRecuperation
-            info = "Mot de passe réinitialisé. Connecte-toi avec le nouveau."
+            username = recoveryUsername
+            password = recoveryNewPassword
+            infoMessage = "Password reset. Log in with the new one."
         } catch {
-            erreur = error.localizedDescription
+            errorMessage = error.localizedDescription
         }
     }
 }
 
-// MARK: - Application principale (onglets)
+// MARK: - Main app (tabs)
 
-struct VuePrincipale: View {
-    @ObservedObject var api: BanqueAPI
+struct MainView: View {
+    @ObservedObject var api: BankAPI
 
     var body: some View {
         TabView {
-            VueComptes(api: api)
-                .tabItem { Label("Comptes", systemImage: "creditcard") }
-            VueOperations(api: api)
-                .tabItem { Label("Opérations", systemImage: "arrow.left.arrow.right") }
-            VueNouveauCompte(api: api)
-                .tabItem { Label("Nouveau compte", systemImage: "plus.circle") }
-            VuePret(api: api)
-                .tabItem { Label("Prêt", systemImage: "percent") }
-            VueConversion(api: api)
+            AccountsView(api: api)
+                .tabItem { Label("Accounts", systemImage: "creditcard") }
+            OperationsView(api: api)
+                .tabItem { Label("Operations", systemImage: "arrow.left.arrow.right") }
+            NewAccountView(api: api)
+                .tabItem { Label("New account", systemImage: "plus.circle") }
+            LoanView(api: api)
+                .tabItem { Label("Loan", systemImage: "percent") }
+            ConversionView(api: api)
                 .tabItem { Label("Conversion", systemImage: "dollarsign.circle") }
         }
     }
 }
 
-// MARK: - Comptes et historique
+// MARK: - Accounts and history
 
-struct VueComptes: View {
-    @ObservedObject var api: BanqueAPI
-    @State private var idSelectionne: Int?
+struct AccountsView: View {
+    @ObservedObject var api: BankAPI
+    @State private var selectedId: Int?
     @State private var operations: [Operation] = []
-    @State private var erreur: String?
+    @State private var errorMessage: String?
 
     private var totalCAD: Int {
-        api.comptes.filter { $0.devise == "CAD" }.reduce(0) { $0 + $1.soldeCents }
+        api.accounts.filter { $0.currency == "CAD" }.reduce(0) { $0 + $1.balanceCents }
     }
     private var totalUSD: Int {
-        api.comptes.filter { $0.devise == "USD" }.reduce(0) { $0 + $1.soldeCents }
+        api.accounts.filter { $0.currency == "USD" }.reduce(0) { $0 + $1.balanceCents }
     }
 
-    private var soldeCarteAffichee: String {
-        if let idSelectionne,
-           let compte = api.comptes.first(where: { $0.id == idSelectionne }) {
-            return compte.soldeTexte()
+    private var displayedCardBalance: String {
+        if let selectedId,
+           let account = api.accounts.first(where: { $0.id == selectedId }) {
+            return account.balanceText()
         }
-        return api.comptes.first?.soldeTexte() ?? "0"
+        return api.accounts.first?.balanceText() ?? "0"
     }
 
     var body: some View {
@@ -320,19 +320,19 @@ struct VueComptes: View {
                             )
                         VStack(alignment: .leading, spacing: 12) {
                             HStack {
-                                LogoLifeBanque(taille: 36, clair: true)
-                                Text("Life Banque")
+                                LifeBankLogo(size: 36, light: true)
+                                Text("Life Bank")
                                     .fontWeight(.bold)
                                 Spacer()
-                                Text("Débit")
+                                Text("Debit")
                             }
                             Spacer()
-                            Text(api.utilisateur?.numeroCarteMasqueTexte ?? "•••• •••• ••••")
+                            Text(api.user?.maskedCardText ?? "•••• •••• ••••")
                                 .font(.system(.title3, design: .monospaced))
                             HStack {
-                                Text(api.nomAffiche.uppercased())
+                                Text(api.displayName.uppercased())
                                 Spacer()
-                                Text(soldeCarteAffichee)
+                                Text(displayedCardBalance)
                                     .fontWeight(.bold)
                             }
                         }
@@ -345,502 +345,502 @@ struct VueComptes: View {
                 }
 
                 Section {
-                    Text("Bonjour, \(api.nomAffiche)")
-                    Text("Total CAD : \(formateArgent(totalCAD, devise: "CAD"))")
-                    Text("Total USD : \(formateArgent(totalUSD, devise: "USD"))")
+                    Text("Hello, \(api.displayName)")
+                    Text("CAD total: \(formatMoney(totalCAD, currency: "CAD"))")
+                    Text("USD total: \(formatMoney(totalUSD, currency: "USD"))")
                 }
 
-                Section("Mes comptes") {
-                    if api.comptes.isEmpty {
-                        Text("Aucun compte pour le moment. Ouvre-en un dans l'onglet « Nouveau compte ».")
+                Section("My accounts") {
+                    if api.accounts.isEmpty {
+                        Text("No account yet. Open one in the \"New account\" tab.")
                             .foregroundStyle(.secondary)
                     }
-                    ForEach(api.comptes) { compte in
+                    ForEach(api.accounts) { account in
                         Button {
-                            idSelectionne = compte.id
+                            selectedId = account.id
                         } label: {
                             VStack(alignment: .leading, spacing: 3) {
-                                Text(compte.nom)
+                                Text(account.name)
                                     .fontWeight(.semibold)
                                     .foregroundStyle(.primary)
-                                Text("\(compte.etiquetteType) · \(compte.devise) · \(compte.statut)")
+                                Text("\(account.typeLabel) · \(account.currency) · \(account.status)")
                                     .font(.footnote)
                                     .foregroundStyle(.secondary)
-                                Text(compte.soldeTexte())
+                                Text(account.balanceText())
                                     .fontWeight(.bold)
-                                    .foregroundStyle(compte.estBloque ? .secondary : .primary)
+                                    .foregroundStyle(account.isBlocked ? .secondary : .primary)
                             }
                         }
                         .listRowBackground(
-                            compte.id == idSelectionne ? Color.green.opacity(0.12) : Color.clear
+                            account.id == selectedId ? Color.green.opacity(0.12) : Color.clear
                         )
                     }
                 }
 
-                Section("Historique du compte sélectionné") {
+                Section("History of the selected account") {
                     if operations.isEmpty {
-                        Text("Aucune opération affichée pour ce compte.")
+                        Text("No operation displayed for this account.")
                             .foregroundStyle(.secondary)
                     }
                     ForEach(operations.reversed()) { operation in
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("\(operation.estEntree ? "+" : "-")\(formateArgent(operation.montantCents, devise: operation.devise)) — \(operation.description)")
+                            Text("\(operation.isIncoming ? "+" : "-")\(formatMoney(operation.amountCents, currency: operation.currency)) — \(operation.description)")
                                 .fontWeight(.medium)
-                            Text("\(operation.date) · solde après : \(formateArgent(operation.soldeApresCents, devise: operation.devise))")
+                            Text("\(operation.date) · balance after: \(formatMoney(operation.balanceAfterCents, currency: operation.currency))")
                                 .font(.footnote)
                                 .foregroundStyle(.secondary)
                         }
                     }
                 }
             }
-            .navigationTitle("Mes comptes")
+            .navigationTitle("My accounts")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Quitter") { api.deconnecter() }
+                    Button("Leave") { api.logout() }
                 }
             }
             .refreshable {
-                try? await api.rafraichir()
+                try? await api.refresh()
             }
             .task {
-                if idSelectionne == nil {
-                    idSelectionne = api.comptes.first?.id
+                if selectedId == nil {
+                    selectedId = api.accounts.first?.id
                 }
             }
-            .task(id: idSelectionne) {
-                await chargerHistorique()
+            .task(id: selectedId) {
+                await loadHistory()
             }
         }
         .alert(
-            "Problème",
+            "Problem",
             isPresented: Binding(
-                get: { erreur != nil },
-                set: { if !$0 { erreur = nil } }
+                get: { errorMessage != nil },
+                set: { if !$0 { errorMessage = nil } }
             )
         ) {
             Button("OK", role: .cancel) { }
         } message: {
-            Text(erreur ?? "")
+            Text(errorMessage ?? "")
         }
     }
 
-    private func chargerHistorique() async {
-        guard let idSelectionne else {
+    private func loadHistory() async {
+        guard let selectedId else {
             operations = []
             return
         }
         do {
-            operations = try await api.historique(compteId: idSelectionne)
+            operations = try await api.history(accountId: selectedId)
         } catch {
-            erreur = error.localizedDescription
+            errorMessage = error.localizedDescription
             operations = []
         }
     }
 }
 
-// MARK: - Dépôts, retraits, factures et virements
+// MARK: - Deposits, withdrawals, bills and transfers
 
-struct VueOperations: View {
-    @ObservedObject var api: BanqueAPI
+struct OperationsView: View {
+    @ObservedObject var api: BankAPI
 
-    @State private var compteId: Int?
-    @State private var montant = ""
-    @State private var beneficiaire = ""
+    @State private var accountId: Int?
+    @State private var amount = ""
+    @State private var payee = ""
     @State private var reference = ""
     @State private var destinationId: Int?
-    @State private var actionEnAttente: String?
-    @State private var montrerConfirmation = false
-    @State private var erreur: String?
-    @State private var succes: String?
+    @State private var pendingAction: String?
+    @State private var showConfirmation = false
+    @State private var errorMessage: String?
+    @State private var successMessage: String?
 
-    private var compteSelectionne: Compte? {
-        api.comptes.first { $0.id == compteId }
+    private var selectedAccount: Account? {
+        api.accounts.first { $0.id == accountId }
     }
 
-    private var texteConfirmation: String {
-        guard let compteSelectionne, let actionEnAttente else { return "" }
-        var texte = "Montant : \(montant) \(compteSelectionne.devise)\n"
-        texte += "Compte : \(compteSelectionne.nom)\n"
-        texte += "Solde actuel : \(compteSelectionne.soldeTexte())"
-        if actionEnAttente == "facture" {
-            texte += "\nBénéficiaire : \(beneficiaire)"
+    private var confirmationText: String {
+        guard let selectedAccount, let pendingAction else { return "" }
+        var text = "Amount: \(amount) \(selectedAccount.currency)\n"
+        text += "Account: \(selectedAccount.name)\n"
+        text += "Current balance: \(selectedAccount.balanceText())"
+        if pendingAction == "bill" {
+            text += "\nPayee: \(payee)"
         }
-        if actionEnAttente == "virement",
-           let destination = api.comptes.first(where: { $0.id == destinationId }) {
-            texte += "\nDestination : \(destination.nom) (\(destination.devise))"
-            if destination.devise != compteSelectionne.devise {
-                texte += "\nLes devises sont différentes : conversion au taux fixe 1 USD = 1,36 CAD."
+        if pendingAction == "transfer",
+           let destination = api.accounts.first(where: { $0.id == destinationId }) {
+            text += "\nDestination: \(destination.name) (\(destination.currency))"
+            if destination.currency != selectedAccount.currency {
+                text += "\nThe currencies differ: conversion at the fixed rate 1 USD = 1.36 CAD."
             }
         }
-        return texte
+        return text
     }
 
     var body: some View {
         NavigationStack {
             Form {
-                Section("Compte et montant") {
-                    if api.comptes.isEmpty {
-                        Text("Aucun compte. Ouvre-en un dans l'onglet « Nouveau compte ».")
+                Section("Account and amount") {
+                    if api.accounts.isEmpty {
+                        Text("No account. Open one in the \"New account\" tab.")
                             .foregroundStyle(.secondary)
                     } else {
-                        Picker("Compte", selection: $compteId) {
-                            ForEach(api.comptes) { compte in
-                                Text("\(compte.nom) (\(compte.devise)) — \(compte.soldeTexte())")
-                                    .tag(Optional(compte.id))
+                        Picker("Account", selection: $accountId) {
+                            ForEach(api.accounts) { account in
+                                Text("\(account.name) (\(account.currency)) — \(account.balanceText())")
+                                    .tag(Optional(account.id))
                             }
                         }
-                        TextField("Montant, ex. 25,50", text: $montant)
+                        TextField("Amount, e.g. 25.50", text: $amount)
                             .keyboardType(.decimalPad)
                         HStack {
-                            Button("Déposer") { demanderConfirmation("depot") }
+                            Button("Deposit") { askConfirmation("deposit") }
                             Spacer()
-                            Button("Retirer") { demanderConfirmation("retrait") }
+                            Button("Withdraw") { askConfirmation("withdraw") }
                         }
                     }
                 }
 
-                Section("Payer une facture") {
-                    TextField("Bénéficiaire, ex. Hydro-Québec", text: $beneficiaire)
-                    TextField("Référence (facultatif)", text: $reference)
-                    Button("Payer la facture") { demanderConfirmation("facture") }
+                Section("Pay a bill") {
+                    TextField("Payee, e.g. Hydro-Quebec", text: $payee)
+                    TextField("Reference (optional)", text: $reference)
+                    Button("Pay the bill") { askConfirmation("bill") }
                 }
 
                 Section {
                     Picker("Destination", selection: $destinationId) {
-                        Text("Choisir…").tag(Optional<Int>.none)
-                        ForEach(api.comptes.filter { $0.id != compteId }) { compte in
-                            Text("\(compte.nom) (\(compte.devise)) — \(compte.soldeTexte())")
-                                .tag(Optional(compte.id))
+                        Text("Choose…").tag(Optional<Int>.none)
+                        ForEach(api.accounts.filter { $0.id != accountId }) { account in
+                            Text("\(account.name) (\(account.currency)) — \(account.balanceText())")
+                                .tag(Optional(account.id))
                         }
                     }
-                    Button("Transférer / convertir") { demanderConfirmation("virement") }
-                    Text("Si les devises sont différentes, le montant de destination est converti automatiquement.")
+                    Button("Transfer / convert") { askConfirmation("transfer") }
+                    Text("If the currencies differ, the destination amount is converted automatically.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 } header: {
-                    Text("Virement entre mes comptes")
+                    Text("Transfer between my accounts")
                 }
             }
-            .navigationTitle("Opérations")
+            .navigationTitle("Operations")
             .task {
-                if compteId == nil {
-                    compteId = api.comptes.first?.id
+                if accountId == nil {
+                    accountId = api.accounts.first?.id
                 }
             }
-            .alert("Confirmer l'opération ?", isPresented: $montrerConfirmation) {
-                Button("Annuler", role: .cancel) { }
-                Button("Confirmer") {
-                    Task { await executer() }
+            .alert("Confirm the operation?", isPresented: $showConfirmation) {
+                Button("Cancel", role: .cancel) { }
+                Button("Confirm") {
+                    Task { await execute() }
                 }
             } message: {
-                Text(texteConfirmation)
+                Text(confirmationText)
             }
             .alert(
-                "Problème",
+                "Problem",
                 isPresented: Binding(
-                    get: { erreur != nil },
-                    set: { if !$0 { erreur = nil } }
+                    get: { errorMessage != nil },
+                    set: { if !$0 { errorMessage = nil } }
                 )
             ) {
                 Button("OK", role: .cancel) { }
             } message: {
-                Text(erreur ?? "")
+                Text(errorMessage ?? "")
             }
             .alert(
-                "Réussi",
+                "Success",
                 isPresented: Binding(
-                    get: { succes != nil },
-                    set: { if !$0 { succes = nil } }
+                    get: { successMessage != nil },
+                    set: { if !$0 { successMessage = nil } }
                 )
             ) {
                 Button("OK", role: .cancel) { }
             } message: {
-                Text(succes ?? "")
+                Text(successMessage ?? "")
             }
         }
     }
 
-    private func demanderConfirmation(_ action: String) {
-        guard compteSelectionne != nil else {
-            erreur = "Choisis d'abord un compte."
+    private func askConfirmation(_ action: String) {
+        guard selectedAccount != nil else {
+            errorMessage = "First choose an account."
             return
         }
-        guard !montant.trimmingCharacters(in: .whitespaces).isEmpty else {
-            erreur = "Le montant est vide. Exemple : 25,50"
+        guard !amount.trimmingCharacters(in: .whitespaces).isEmpty else {
+            errorMessage = "The amount is empty. Example: 25.50"
             return
         }
-        if action == "facture", beneficiaire.trimmingCharacters(in: .whitespaces).isEmpty {
-            erreur = "Entre le bénéficiaire de la facture."
+        if action == "bill", payee.trimmingCharacters(in: .whitespaces).isEmpty {
+            errorMessage = "Enter the bill payee."
             return
         }
-        if action == "virement", destinationId == nil {
-            erreur = "Choisis un compte de destination différent."
+        if action == "transfer", destinationId == nil {
+            errorMessage = "Choose a different destination account."
             return
         }
-        actionEnAttente = action
-        montrerConfirmation = true
+        pendingAction = action
+        showConfirmation = true
     }
 
-    private func executer() async {
-        guard let compteSelectionne, let actionEnAttente else { return }
-        let montantNettoye = montant.trimmingCharacters(in: .whitespaces)
+    private func execute() async {
+        guard let selectedAccount, let pendingAction else { return }
+        let cleanAmount = amount.trimmingCharacters(in: .whitespaces)
         do {
             let message: String
-            switch actionEnAttente {
-            case "depot":
-                message = try await api.deposer(compteId: compteSelectionne.id, montant: montantNettoye)
-            case "retrait":
-                message = try await api.retirer(compteId: compteSelectionne.id, montant: montantNettoye)
-            case "facture":
-                message = try await api.payerFacture(
-                    compteId: compteSelectionne.id,
-                    montant: montantNettoye,
-                    beneficiaire: beneficiaire,
+            switch pendingAction {
+            case "deposit":
+                message = try await api.deposit(accountId: selectedAccount.id, amount: cleanAmount)
+            case "withdraw":
+                message = try await api.withdraw(accountId: selectedAccount.id, amount: cleanAmount)
+            case "bill":
+                message = try await api.payBill(
+                    accountId: selectedAccount.id,
+                    amount: cleanAmount,
+                    payee: payee,
                     reference: reference
                 )
-            case "virement":
+            case "transfer":
                 guard let destinationId else {
-                    erreur = "Choisis un compte de destination différent."
+                    errorMessage = "Choose a different destination account."
                     return
                 }
-                message = try await api.transferer(
-                    sourceId: compteSelectionne.id,
+                message = try await api.transfer(
+                    sourceId: selectedAccount.id,
                     destinationId: destinationId,
-                    montant: montantNettoye
+                    amount: cleanAmount
                 )
             default:
-                message = "Opération réussie."
+                message = "Operation successful."
             }
-            succes = message
+            successMessage = message
         } catch {
-            erreur = error.localizedDescription
+            errorMessage = error.localizedDescription
         }
     }
 }
 
-// MARK: - Ouverture de compte
+// MARK: - Opening an account
 
-struct VueNouveauCompte: View {
-    @ObservedObject var api: BanqueAPI
+struct NewAccountView: View {
+    @ObservedObject var api: BankAPI
 
-    @State private var nom = ""
-    @State private var typeCompte = "courant"
-    @State private var devise = "CAD"
-    @State private var depot = ""
-    @State private var erreur: String?
-    @State private var succes: String?
+    @State private var name = ""
+    @State private var accountType = "checking"
+    @State private var currency = "CAD"
+    @State private var deposit = ""
+    @State private var errorMessage: String?
+    @State private var successMessage: String?
 
     var body: some View {
         NavigationStack {
             Form {
-                TextField("Nom (vide = nom automatique)", text: $nom)
-                Picker("Type de compte", selection: $typeCompte) {
-                    Text("Compte courant — limite 1 000,00").tag("courant")
-                    Text("Compte épargne — min. 100,00, pénalité 5,00").tag("epargne")
-                    Text("Compte étudiant — limite 500,00").tag("etudiant")
+                TextField("Name (empty = automatic name)", text: $name)
+                Picker("Account type", selection: $accountType) {
+                    Text("Checking account — limit 1,000.00").tag("checking")
+                    Text("Savings account — min. 100.00, penalty 5.00").tag("savings")
+                    Text("Student account — limit 500.00").tag("student")
                 }
-                Picker("Devise", selection: $devise) {
-                    Text("CAD — dollars canadiens").tag("CAD")
-                    Text("USD — dollars américains").tag("USD")
+                Picker("Currency", selection: $currency) {
+                    Text("CAD — Canadian dollars").tag("CAD")
+                    Text("USD — US dollars").tag("USD")
                 }
-                TextField("Dépôt initial (vide = 0)", text: $depot)
+                TextField("Initial deposit (empty = 0)", text: $deposit)
                     .keyboardType(.decimalPad)
-                Button("Ouvrir le compte") {
-                    Task { await ouvrir() }
+                Button("Open the account") {
+                    Task { await open() }
                 }
-                if let succes {
-                    Text(succes).foregroundStyle(.green)
+                if let successMessage {
+                    Text(successMessage).foregroundStyle(.green)
                 }
             }
-            .navigationTitle("Nouveau compte")
+            .navigationTitle("New account")
         }
-        .alert("Problème", isPresented: $erreurEstPresentee) {
+        .alert("Problem", isPresented: $errorIsPresented) {
             Button("OK", role: .cancel) { }
         } message: {
-            Text(erreur ?? "")
+            Text(errorMessage ?? "")
         }
     }
 
-    private var erreurEstPresentee: Binding<Bool> {
+    private var errorIsPresented: Binding<Bool> {
         Binding(
-            get: { erreur != nil },
-            set: { if !$0 { erreur = nil } }
+            get: { errorMessage != nil },
+            set: { if !$0 { errorMessage = nil } }
         )
     }
 
-    private func ouvrir() async {
+    private func open() async {
         do {
-            succes = try await api.ouvrirCompte(
-                nom: nom,
-                typeCompte: typeCompte,
-                devise: devise,
-                depotInitial: depot.trimmingCharacters(in: .whitespaces)
+            successMessage = try await api.openAccount(
+                name: name,
+                accountType: accountType,
+                currency: currency,
+                initialDeposit: deposit.trimmingCharacters(in: .whitespaces)
             )
-            nom = ""
-            depot = ""
+            name = ""
+            deposit = ""
         } catch {
-            erreur = error.localizedDescription
+            errorMessage = error.localizedDescription
         }
     }
 }
 
-// MARK: - Simulateur de prêt
+// MARK: - Loan simulator
 
-struct VuePret: View {
-    @ObservedObject var api: BanqueAPI
+struct LoanView: View {
+    @ObservedObject var api: BankAPI
 
     @State private var principal = ""
-    @State private var taux = ""
-    @State private var duree = ""
-    @State private var simulation: SimulationPret?
-    @State private var erreur: String?
+    @State private var rate = ""
+    @State private var term = ""
+    @State private var simulation: LoanSimulation?
+    @State private var errorMessage: String?
 
     var body: some View {
         NavigationStack {
             Form {
-                TextField("Montant du prêt (CAD), ex. 12000", text: $principal)
+                TextField("Loan amount (CAD), e.g. 12000", text: $principal)
                     .keyboardType(.decimalPad)
-                TextField("Taux annuel en %, ex. 12", text: $taux)
+                TextField("Annual rate in %, e.g. 12", text: $rate)
                     .keyboardType(.decimalPad)
-                TextField("Durée en mois (6 à 120), ex. 12", text: $duree)
+                TextField("Term in months (6 to 120), e.g. 12", text: $term)
                     .keyboardType(.numberPad)
-                Button("Calculer") {
-                    Task { await calculer() }
+                Button("Calculate") {
+                    Task { await calculate() }
                 }
 
                 if let simulation {
-                    Section("Résultat de la simulation") {
-                        Text("Mensualité prévue : \(formateArgent(simulation.mensualiteCents, devise: "CAD"))")
+                    Section("Simulation result") {
+                        Text("Planned monthly payment: \(formatMoney(simulation.monthlyPaymentCents, currency: "CAD"))")
                             .fontWeight(.semibold)
-                        Text("Intérêts totaux : \(formateArgent(simulation.interetTotalCents, devise: "CAD"))")
-                        Text("Total des remboursements : \(formateArgent(simulation.totalCents, devise: "CAD"))")
-                        Button("Enregistrer cette simulation") {
-                            Task { await enregistrer() }
+                        Text("Total interest: \(formatMoney(simulation.totalInterestCents, currency: "CAD"))")
+                        Text("Total repayments: \(formatMoney(simulation.totalCents, currency: "CAD"))")
+                        Button("Save this simulation") {
+                            Task { await save() }
                         }
                     }
 
-                    Section("Premières échéances") {
-                        ForEach(Array(simulation.echeancier.prefix(6).enumerated()), id: \.offset) { _, echeance in
-                            Text("Mois \(echeance.mois) — \(formateArgent(echeance.paiementCents, devise: "CAD")) (intérêts \(formateArgent(echeance.interetCents, devise: "CAD")))")
+                    Section("First installments") {
+                        ForEach(Array(simulation.schedule.prefix(6).enumerated()), id: \.offset) { _, installment in
+                            Text("Month \(installment.month) — \(formatMoney(installment.paymentCents, currency: "CAD")) (interest \(formatMoney(installment.interestCents, currency: "CAD")))")
                                 .font(.footnote)
                         }
-                        if let derniere = simulation.echeancier.last {
-                            Text("Dernière échéance (mois \(derniere.mois)) : \(formateArgent(derniere.paiementCents, devise: "CAD"))")
+                        if let last = simulation.schedule.last {
+                            Text("Last installment (month \(last.month)): \(formatMoney(last.paymentCents, currency: "CAD"))")
                                 .font(.footnote)
                         }
                     }
                 }
 
-                Text("Simulation seulement : aucun montant n'est déposé au compte.")
+                Text("Simulation only: no amount is deposited into the account.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
-            .navigationTitle("Simuler un prêt")
+            .navigationTitle("Simulate a loan")
         }
-        .alert("Problème", isPresented: $erreurEstPresentee) {
+        .alert("Problem", isPresented: $errorIsPresented) {
             Button("OK", role: .cancel) { }
         } message: {
-            Text(erreur ?? "")
+            Text(errorMessage ?? "")
         }
     }
 
-    private var erreurEstPresentee: Binding<Bool> {
+    private var errorIsPresented: Binding<Bool> {
         Binding(
-            get: { erreur != nil },
-            set: { if !$0 { erreur = nil } }
+            get: { errorMessage != nil },
+            set: { if !$0 { errorMessage = nil } }
         )
     }
 
-    private func moisValide() throws -> Int {
-        guard let mois = Int(duree.trimmingCharacters(in: .whitespaces)), (6...120).contains(mois) else {
-            throw ErreurAPI.message("Durée invalide : elle doit être entre 6 et 120 mois.")
+    private func validMonths() throws -> Int {
+        guard let months = Int(term.trimmingCharacters(in: .whitespaces)), (6...120).contains(months) else {
+            throw ApiError.message("Invalid term: it must be between 6 and 120 months.")
         }
-        return mois
+        return months
     }
 
-    private func calculer() async {
+    private func calculate() async {
         do {
-            simulation = try await api.calculerPret(
+            simulation = try await api.calculateLoan(
                 principal: principal.trimmingCharacters(in: .whitespaces),
-                taux: taux.trimmingCharacters(in: .whitespaces),
-                mois: try moisValide()
+                rate: rate.trimmingCharacters(in: .whitespaces),
+                months: try validMonths()
             )
         } catch {
-            erreur = error.localizedDescription
+            errorMessage = error.localizedDescription
         }
     }
 
-    private func enregistrer() async {
+    private func save() async {
         do {
-            try await api.enregistrerPret(
+            try await api.saveLoan(
                 principal: principal.trimmingCharacters(in: .whitespaces),
-                taux: taux.trimmingCharacters(in: .whitespaces),
-                mois: try moisValide()
+                rate: rate.trimmingCharacters(in: .whitespaces),
+                months: try validMonths()
             )
-            erreur = nil // simulation enregistrée côté serveur
+            errorMessage = nil // simulation saved on the server side
         } catch {
-            erreur = error.localizedDescription
+            errorMessage = error.localizedDescription
         }
     }
 }
 
-// MARK: - Conversion CAD/USD
+// MARK: - CAD/USD conversion
 
-struct VueConversion: View {
-    @ObservedObject var api: BanqueAPI
+struct ConversionView: View {
+    @ObservedObject var api: BankAPI
 
-    @State private var sens = "CAD-USD"
-    @State private var montant = ""
-    @State private var resultat: String?
-    @State private var erreur: String?
+    @State private var direction = "CAD-USD"
+    @State private var amount = ""
+    @State private var result: String?
+    @State private var errorMessage: String?
 
     var body: some View {
         NavigationStack {
             Form {
-                Picker("Sens de la conversion", selection: $sens) {
+                Picker("Conversion direction", selection: $direction) {
                     Text("CAD → USD").tag("CAD-USD")
                     Text("USD → CAD").tag("USD-CAD")
                 }
-                TextField("Montant, ex. 100,00", text: $montant)
+                TextField("Amount, e.g. 100.00", text: $amount)
                     .keyboardType(.decimalPad)
-                Button("Convertir (simulation)") {
-                    Task { await convertir() }
+                Button("Convert (simulation)") {
+                    Task { await convert() }
                 }
-                if let resultat {
-                    Text(resultat).fontWeight(.semibold)
+                if let result {
+                    Text(result).fontWeight(.semibold)
                 }
-                Text("Taux fixe de l'équipe : 1 USD = 1,36 CAD. Pour déplacer de l'argent, utilise l'onglet « Opérations » et choisis deux comptes de devises différentes.")
+                Text("Team's fixed rate: 1 USD = 1.36 CAD. To move money, use the \"Operations\" tab and choose two accounts with different currencies.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
             .navigationTitle("Conversion")
         }
-        .alert("Problème", isPresented: $erreurEstPresentee) {
+        .alert("Problem", isPresented: $errorIsPresented) {
             Button("OK", role: .cancel) { }
         } message: {
-            Text(erreur ?? "")
+            Text(errorMessage ?? "")
         }
     }
 
-    private var erreurEstPresentee: Binding<Bool> {
+    private var errorIsPresented: Binding<Bool> {
         Binding(
-            get: { erreur != nil },
-            set: { if !$0 { erreur = nil } }
+            get: { errorMessage != nil },
+            set: { if !$0 { errorMessage = nil } }
         )
     }
 
-    private func convertir() async {
-        let morceaux = sens.split(separator: "-")
-        guard morceaux.count == 2 else { return }
+    private func convert() async {
+        let pieces = direction.split(separator: "-")
+        guard pieces.count == 2 else { return }
         do {
-            let reponse = try await api.convertir(
-                montant: montant.trimmingCharacters(in: .whitespaces),
-                de: String(morceaux[0]),
-                vers: String(morceaux[1])
+            let response = try await api.convert(
+                amount: amount.trimmingCharacters(in: .whitespaces),
+                from: String(pieces[0]),
+                to: String(pieces[1])
             )
-            resultat = "\(formateArgent(reponse.montantCents, devise: reponse.from)) = \(formateArgent(reponse.convertiCents, devise: reponse.to)) (\(reponse.taux))"
+            result = "\(formatMoney(response.amountCents, currency: response.from)) = \(formatMoney(response.convertedCents, currency: response.to)) (\(response.rate))"
         } catch {
-            erreur = error.localizedDescription
+            errorMessage = error.localizedDescription
         }
     }
 }
