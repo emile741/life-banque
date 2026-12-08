@@ -22,23 +22,21 @@
 | 6 | Tests and fixes | Unit tests (18 tests), edge cases, checking that a refused operation changes neither the balance nor the history, adjustments | 1 h 30 |
 | 7 | Phone mobile version | Small Python server + API, mobile page (login, accounts, operations, history, loan, conversion), manifest installable on the home screen | 2 h 30 |
 | 8 | Life Bank branding | Bank name, green flower logo (web and icons), home screen with card number + password, dashboard bank card | 1 h 00 |
-| 9 | Native iOS version (SwiftUI) | iPhone screens: card login, accounts and history, operations, loan, conversion; network client; Xcode guide | 2 h 30 |
-| 10 | Documentation and delivery | README, demonstration guide, checking the final ZIP archive | 45 min |
-| | **Estimated total** | | **16 h 45** |
+| 9 | Documentation and delivery | README, demonstration guide, checking the final ZIP archive | 45 min |
+| | **Estimated total** | | **14 h 15** |
 
 ## Individual work
 
 | Person | Roles in the project | Actual time |
 | --- | --- | --- |
-| Me alone | Analysis, design, banking engine, interfaces (console, mobile, iOS), validations, tests, logo, documentation | ___ h ___ min |
+| Me alone | Analysis, design, banking engine, interfaces (console, mobile), validations, tests, logo, documentation | ___ h ___ min |
 
 ## Remarks
 
 - Alone in the team, I had to do all the parts: design,
   code, tests, phone interface, logo and documentation.
 - The longest steps are those where the code is the biggest
-  and the most tested: the banking engine, the mobile version and the
-  iOS screen.
+  and the most tested: the banking engine and the mobile version.
 - Validations and tests deliberately take an important place:
   the instructions require that the program never crashes
   on incorrect input.

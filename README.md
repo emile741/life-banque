@@ -15,7 +15,7 @@ program, with a demonstration profile:
 | Field | Fictional value |
 | --- | --- |
 | Username | `demo` |
-| Card number (mobile/iOS login) | `4556 1234 5678 9010` |
+| Card number (mobile login) | `4556 1234 5678 9010` |
 | Password | `demo1234` |
 | Recovery question | "What is your favorite color?" |
 | Answer | `blue` |
@@ -113,7 +113,7 @@ calculation.
 6. Log out, then recover access for the `demo` profile
    (answer: `blue`).
 
-## Phone version (iPhone / iOS)
+## Phone version (iPhone)
 
 A mobile version usable on iPhone is provided: it is an
 **installable web application** (no Mac or Apple account required).
@@ -135,15 +135,9 @@ icons). The phone uses the same `bank.db` database and the same rules
 as the console version: a deposit made on the phone is visible in the
 console program, and vice versa.
 
-A **native iOS version in SwiftUI** (complete code: login, accounts,
-operations, loan, conversion) is in the `ios/` folder, with an Xcode
-guide in `ios/README.md`. It compiles with Xcode on a Mac and talks to
-the same mobile server.
-
-Limitations to know: this is not a native app published on the
-App Store (that would require a Mac with Xcode and an Apple account).
-It is a demo reachable over HTTP on the local network only — never
-expose it to the Internet or enter real data into it.
+Limitations to know: this is a web app, not a native app published on
+the App Store. It is a demo reachable over HTTP on the local network
+only — never expose it to the Internet or enter real data into it.
 
 ## Disclaimer
 
