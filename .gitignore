@@ -1,0 +1,7 @@
+# Données générées localement (la démo se recrée au premier lancement)
+banque.db
+__pycache__/
+*.pyc
+
+# Archive ZIP produite pour la remise (régénérable depuis les sources)
+life-banque.zip

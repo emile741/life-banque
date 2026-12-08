@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="fr-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Life Banque — application mobile</title>
+  <meta name="description" content="Mini-service bancaire fictif pour étudiantes et étudiants. Démonstration seulement : aucun argent réel.">
+  <meta name="theme-color" content="#0f766e">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Life Banque">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="entete">
+    <img class="logo-img logo-entete" src="logo.png" alt="Logo Life Banque : fleur verte">
+    <div>
+      <h1>Life Banque</h1>
+      <p>Application téléphone · démonstration fictive</p>
+    </div>
+  </header>
+
+  <main>
+    <!-- Connexion -->
+    <section id="ecran-connexion" class="carte">
+      <div class="hero-login">
+        <img src="logo.png" alt="Logo Life Banque : fleur verte">
+        <h2>Life Banque</h2>
+        <p>Votre argent, en toute simplicité.</p>
+      </div>
+      <div id="message-connexion" class="message" role="alert" hidden></div>
+
+      <label for="login-card">Numéro de carte bancaire</label>
+      <input id="login-card" name="cardNumber" inputmode="numeric" autocomplete="cc-number"
+             maxlength="23" value="4556 1234 5678 9010">
+
+      <label for="login-password">Mot de passe</label>
+      <input id="login-password" name="password" type="password" autocomplete="current-password" value="demo1234">
+
+      <button id="btn-login" class="primaire" type="button">Se connecter</button>
+      <p class="aide">Carte de démonstration : <strong>4556 1234 5678 9010</strong> · mot de passe <strong>demo1234</strong></p>
+
+      <details class="bloc-replie">
+        <summary>Créer un profil fictif</summary>
+        <label for="create-display">Nom affiché</label>
+        <input id="create-display" autocomplete="name" placeholder="Marie Tremblay">
+        <label for="create-username">Nom d'utilisateur</label>
+        <input id="create-username" autocomplete="username" placeholder="marie.tremblay">
+        <label for="create-password">Mot de passe (8 caractères minimum)</label>
+        <input id="create-password" type="password" autocomplete="new-password">
+        <label for="create-question">Question de récupération inventée</label>
+        <input id="create-question" placeholder="Quelle est ta couleur préférée ?">
+        <label for="create-answer">Réponse</label>
+        <input id="create-answer" placeholder="bleu">
+        <button id="btn-create" class="secondaire" type="button">Créer le profil</button>
+      </details>
+
+      <details class="bloc-replie">
+        <summary>Mot de passe oublié ?</summary>
+        <label for="recover-username">Nom d'utilisateur</label>
+        <input id="recover-username" placeholder="demo">
+        <button id="btn-recover-question" class="secondaire" type="button">Voir ma question</button>
+        <p id="recover-question" class="question-recuperation" hidden></p>
+        <label for="recover-answer">Ta réponse</label>
+        <input id="recover-answer" placeholder="bleu">
+        <label for="recover-new-password">Nouveau mot de passe</label>
+        <input id="recover-new-password" type="password" autocomplete="new-password">
+        <button id="btn-recover-reset" class="secondaire" type="button">Réinitialiser le mot de passe</button>
+      </details>
+    </section>
+
+    <!-- Application connectée -->
+    <section id="ecran-principal" hidden>
+      <div class="carte barre-session">
+        <div>
+          <strong id="user-name">Session</strong>
+          <div id="totals" class="totaux"></div>
+        </div>
+        <button id="btn-logout" class="petit" type="button">Quitter</button>
+      </div>
+
+      <div id="message-principal" class="message" role="alert" hidden></div>
+
+      <section class="carte">
+        <h2>Mes comptes</h2>
+        <div id="accounts" class="comptes"></div>
+        <p id="no-account" class="aide" hidden>Aucun compte pour le moment. Ouvre-en un ci-dessous.</p>
+      </section>
+
+      <section class="carte" id="carte-operation">
+        <div id="bank-card" class="carte-bancaire" hidden>
+          <div class="carte-haut">
+            <span class="carte-marque"><img src="logo.png" alt=""> Life Banque</span>
+            <span>Débit</span>
+          </div>
+          <div id="bank-card-number" class="carte-numero"></div>
+          <div class="carte-bas">
+            <span id="bank-card-holder"></span>
+            <span id="bank-card-balance"></span>
+          </div>
+        </div>
+        <h2 id="selected-title">Opération</h2>
+        <p id="selected-balance" class="solde-selectionne"></p>
+
+        <label for="op-amount">Montant ($)</label>
+        <input id="op-amount" inputmode="decimal" placeholder="10,00" autocomplete="off">
+
+        <div class="rangee-boutons">
+          <button id="btn-deposit" class="primaire" type="button">Déposer</button>
+          <button id="btn-withdraw" class="secondaire" type="button">Retirer</button>
+        </div>
+
+        <h3>Payer une facture</h3>
+        <label for="bill-payee">Bénéficiaire</label>
+        <input id="bill-payee" placeholder="Hydro-Québec (fictif)">
+        <label for="bill-reference">Référence (facultatif)</label>
+        <input id="bill-reference" placeholder="F-2026-001">
+        <button id="btn-pay-bill" class="secondaire pleine-largeur" type="button">Payer la facture</button>
+
+        <h3>Transférer ou convertir entre mes comptes</h3>
+        <label for="transfer-destination">Compte de destination</label>
+        <select id="transfer-destination"></select>
+        <button id="btn-transfer" class="secondaire pleine-largeur" type="button">Transférer</button>
+        <p class="aide">Si les devises sont différentes, le montant est converti au taux fixe (1 USD = 1,36 CAD) et le résumé s’affiche avant la confirmation.</p>
+      </section>
+
+      <section class="carte">
+        <h2>Ouvrir un compte</h2>
+        <label for="new-account-name">Nom (facultatif)</label>
+        <input id="new-account-name" placeholder="Compte courant CAD">
+        <label for="new-account-type">Type</label>
+        <select id="new-account-type">
+          <option value="courant">Compte courant — limite 1 000,00</option>
+          <option value="epargne">Compte épargne — min. 100,00, pénalité 5,00</option>
+          <option value="etudiant">Compte étudiant — limite 500,00</option>
+        </select>
+        <label for="new-account-currency">Devise</label>
+        <select id="new-account-currency">
+          <option value="CAD">CAD — dollars canadiens</option>
+          <option value="USD">USD — dollars américains</option>
+        </select>
+        <label for="new-account-deposit">Dépôt initial</label>
+        <input id="new-account-deposit" inputmode="decimal" placeholder="0,00">
+        <button id="btn-open-account" class="primaire pleine-largeur" type="button">Ouvrir le compte</button>
+      </section>
+
+      <section class="carte">
+        <h2>Simuler un prêt</h2>
+        <label for="loan-principal">Montant du prêt (CAD)</label>
+        <input id="loan-principal" inputmode="decimal" placeholder="12 000,00">
+        <label for="loan-rate">Taux annuel (%)</label>
+        <input id="loan-rate" inputmode="decimal" placeholder="12">
+        <label for="loan-months">Durée (mois, 6 à 120)</label>
+        <input id="loan-months" inputmode="numeric" placeholder="12">
+        <button id="btn-loan-calculate" class="primaire pleine-largeur" type="button">Calculer</button>
+        <pre id="loan-result" class="resultat" hidden></pre>
+        <button id="btn-loan-save" class="secondaire pleine-largeur" type="button" hidden>Enregistrer cette simulation</button>
+        <p class="aide">Simulation seulement : aucun montant n’est déposé au compte.</p>
+      </section>
+
+      <section class="carte">
+        <h2>Convertisseur CAD / USD</h2>
+        <label for="convert-direction">Sens</label>
+        <select id="convert-direction">
+          <option value="CAD-USD">CAD → USD</option>
+          <option value="USD-CAD">USD → CAD</option>
+        </select>
+        <label for="convert-amount">Montant</label>
+        <input id="convert-amount" inputmode="decimal" placeholder="100,00">
+        <button id="btn-convert" class="primaire pleine-largeur" type="button">Convertir (simulation)</button>
+        <p id="convert-result" class="resultat-ligne" hidden></p>
+        <p class="aide">Taux fixe de l’équipe : 1 USD = 1,36 CAD. Pour déplacer de l’argent, utilise le transfert entre comptes ci-dessus.</p>
+      </section>
+
+      <section class="carte">
+        <h2>Historique</h2>
+        <ul id="history" class="historique"></ul>
+        <p id="no-history" class="aide" hidden>Aucune opération pour ce compte.</p>
+      </section>
+    </section>
+  </main>
+
+  <footer>
+    <p>Données fictives de démonstration.<br>Aucun argent réel, aucun vrai mot de passe.</p>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

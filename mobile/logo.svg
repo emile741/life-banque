@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 220">
+  <title>Life Banque — fleur verte</title>
+  <!-- Tige -->
+  <path d="M100 108 C92 140 108 168 100 205" fill="none" stroke="#15803d" stroke-width="8" stroke-linecap="round"/>
+  <!-- Feuille -->
+  <ellipse cx="126" cy="160" rx="24" ry="11" fill="#22c55e" transform="rotate(-32 126 160)"/>
+  <!-- Pétales autour du centre (100,82) -->
+  <g>
+    <ellipse cx="100" cy="50" rx="17" ry="34" fill="#22c55e"/>
+    <ellipse cx="100" cy="50" rx="17" ry="34" fill="#4ade80" transform="rotate(45 100 82)"/>
+    <ellipse cx="100" cy="50" rx="17" ry="34" fill="#16a34a" transform="rotate(90 100 82)"/>
+    <ellipse cx="100" cy="50" rx="17" ry="34" fill="#4ade80" transform="rotate(135 100 82)"/>
+    <ellipse cx="100" cy="50" rx="17" ry="34" fill="#22c55e" transform="rotate(180 100 82)"/>
+    <ellipse cx="100" cy="50" rx="17" ry="34" fill="#86efac" transform="rotate(225 100 82)"/>
+    <ellipse cx="100" cy="50" rx="17" ry="34" fill="#16a34a" transform="rotate(270 100 82)"/>
+    <ellipse cx="100" cy="50" rx="17" ry="34" fill="#86efac" transform="rotate(315 100 82)"/>
+  </g>
+  <circle cx="100" cy="82" r="15" fill="#facc15" stroke="#15803d" stroke-width="3"/>
+</svg>
