@@ -1,7 +1,7 @@
-# Locally generated data (the demo is recreated on first launch)
-bank.db
+# Données générées localement (la démo se recrée au premier lancement)
+banque.db
 __pycache__/
 *.pyc
 
-# ZIP archive produced for delivery (regenerable from the sources)
-life-bank.zip
+# Archive ZIP produite pour la remise (régénérable depuis les sources)
+life-banque.zip

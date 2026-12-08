@@ -1,147 +1,155 @@
-# My mini banking service — Team Python challenge (project 11)
+# Mon mini-service bancaire — Défi Python en équipe (projet 11)
 
-Interactive console program, entirely in English, that simulates a
-small fictional bank letting students manage their money.
+Programme interactif en console, entièrement en français, qui simule une
+petite banque fictive permettant à des étudiants de gérer leur argent.
 
-## Running the program
+## Lancer le programme
 
 ```bash
-python3 mini_banking_service.py
+python3 mini_service_bancaire.py
 ```
 
-On first launch, a SQLite database `bank.db` is created next to the
-program, with a demonstration profile:
+Au premier lancement, une base SQLite `banque.db` est créée à côté du
+programme, avec un profil de démonstration :
 
-| Field | Fictional value |
+| Champ | Valeur fictive |
 | --- | --- |
-| Username | `demo` |
-| Card number (mobile login) | `4556 1234 5678 9010` |
-| Password | `demo1234` |
-| Recovery question | "What is your favorite color?" |
-| Answer | `blue` |
+| Nom d'utilisateur | `demo` |
+| Numéro de carte (connexion mobile/iOS) | `4556 1234 5678 9010` |
+| Mot de passe | `demo1234` |
+| Question de récupération | « Quelle est ta couleur préférée ? » |
+| Réponse | `bleu` |
 
-The demonstration profile already contains four accounts (CAD checking,
-CAD savings, USD checking and an old **blocked** student account, useful
-to test operation refusals).
+Le profil de démonstration contient déjà quatre comptes (courant CAD,
+épargne CAD, courant USD et un ancien compte étudiant **bloqué**, utile
+pour tester les refus d'opération).
 
-## What the user can do
+## Ce que peut faire la personne utilisatrice
 
-1. Create a profile, log in, or recover access by answering a made-up
-   recovery question (3 attempts).
-2. Open a **checking**, **savings** or **student** account, in Canadian
-   dollars (CAD) or US dollars (USD), with or without an initial deposit.
-3. View the balances and history of each account.
-4. Deposit money, withdraw money, pay a bill and transfer funds between
-   their accounts.
-5. Simulate a loan: monthly payment, total interest, total repayments
-   and schedule (no amount is deposited into the account).
-6. Convert CAD/USD, as a simulation only or between two accounts.
-7. **Before every operation**, the program shows its effect on the
-   balance and asks for confirmation (`y` / `n`).
+1. Créer un profil, se connecter, ou récupérer son accès en répondant à
+   une question de récupération inventée (3 tentatives).
+2. Ouvrir un compte **courant**, **épargne** ou **étudiant**, en dollars
+   canadiens (CAD) ou américains (USD), avec ou sans dépôt initial.
+3. Consulter ses soldes et l'historique de chaque compte.
+4. Déposer de l'argent, retirer de l'argent, payer une facture et
+   transférer des fonds entre ses comptes.
+5. Simuler un prêt : mensualité, intérêts totaux, total des
+   remboursements et échéancier (aucun montant n'est déposé au compte).
+6. Convertir des CAD/USD, en simulation seulement ou entre deux comptes.
+7. **Avant chaque opération**, le programme affiche son effet sur le
+   solde et demande une confirmation (`o` / `n`).
 
-## Team design choices
+## Choix de conception de l'équipe
 
-- **Storage: SQLite.** A single `bank.db` database, queried with SQL.
-  Operations are recorded in transactions: if a rule fails, nothing is
-  changed (no partial operation).
-- **Amounts as integer cents** in the database, to avoid the rounding
-  errors of floating-point numbers.
-- **Fixed conversion rate: 1 USD = 1.36 CAD**, with no added fees.
-- **Transfers between accounts of the same profile.** If the currencies
-  differ, the destination amount is converted automatically.
-- **Main classes:** `User`, `Account`, `Operation`, `LoanSimulation`
-  (data); `Bank` (banking rules and SQLite access); `BankingInterface`
-  (the user's journey and inputs).
+- **Stockage : SQLite.** Une seule base `banque.db`, interrogée en SQL.
+  Les opérations sont enregistrées dans des transactions : si une
+  règle échoue, rien n'est modifié (aucune opération incomplète).
+- **Montants en cents entiers** dans la base, pour éviter les erreurs
+  d'arrondi des nombres flottants.
+- **Taux de conversion fixe : 1 USD = 1,36 CAD**, sans frais ajouté.
+- **Virements entre les comptes du même profil.** Si les devises
+  diffèrent, le montant de destination est converti automatiquement.
+- **Classes principales :** `Utilisateur`, `Compte`, `Operation`,
+  `SimulationPret` (données) ; `Banque` (règles bancaires et accès à
+  SQLite) ; `InterfaceBancaire` (parcours et saisies de la personne).
 
-### Rules specific to each account type
+### Règles propres à chaque type de compte
 
-| Type | Per-operation limit | Minimum balance | Penalty |
+| Type | Limite par opération | Solde minimal | Pénalité |
 | --- | --- | --- | --- |
-| Checking | 1,000.00 | 0.00 | none |
-| Savings | 2,000.00 | 100.00 | 5.00 if the balance drops below the minimum |
-| Student | 500.00 | 0.00 | none |
+| Courant | 1 000,00 | 0,00 | aucune |
+| Épargne | 2 000,00 | 100,00 | 5,00 si le solde passe sous le minimum |
+| Étudiant | 500,00 | 0,00 | aucune |
 
-No account can go below zero: a withdrawal, bill or transfer larger
-than the balance is refused.
+Aucun compte ne peut passer sous zéro : un retrait, une facture ou un
+virement supérieur au solde est refusé.
 
-## Reliable input: what is validated
+## Saisies fiables : ce qui est validé
 
-At every step, an invalid entry does not crash the program: the problem
-is explained, an example or the expected rule is recalled, and then the
-information is asked again. Typing `cancel` (or `q`) goes back to the
-menu without saving anything.
+À chaque étape, une entrée invalide ne fait pas planter le programme :
+le problème est expliqué, un exemple ou la règle attendue est rappelé,
+puis l'information est redemandée. Taper `annuler` (ou `q`) fait
+revenir au menu sans rien enregistrer.
 
-Validations include, among others:
+Validations prévues, entre autres :
 
-- required fields empty or filled with spaces only;
-- amounts empty, textual, negative, zero or with more than two decimals
-  (`25.50`, `25,50 $` and `1,234.56 CAD` are accepted);
-- username already taken (case-insensitive) or with forbidden characters;
-- password too short or different from its confirmation;
-- wrong recovery code/answer (3 attempts maximum);
-- unknown identifier at login (3 attempts maximum);
-- account not found, account of another profile, or blocked account;
-- withdrawal, bill or transfer exceeding the account limit or the
-  available balance (taking the possible penalty into account);
-- transfer to the same account;
-- currency other than CAD or USD;
-- loan out of bounds (amount, rate from 0 to 30 %, term from 6 to 120 months);
-- non-existent menu choice or account number.
+- champs obligatoires vides ou remplis seulement d'espaces ;
+- montants vides, textuels, négatifs, nuls ou à plus de deux décimales
+  (les formats `25,50`, `25.50 $` et `1 234,56 CAD` sont acceptés) ;
+- nom d'utilisateur déjà pris (sans tenir compte de la casse) ou avec
+  des caractères interdits ;
+- mot de passe trop court ou différent de sa confirmation ;
+- mauvais code/réponse de récupération (maximum 3 tentatives) ;
+- identifiant inconnu à la connexion (maximum 3 tentatives) ;
+- compte introuvable, compte d'un autre profil ou compte bloqué ;
+- retrait, facture ou virement qui dépasse la limite du compte ou le
+  solde disponible (compte tenu de la pénalité éventuelle) ;
+- virement vers le même compte ;
+- devise autre que CAD ou USD ;
+- prêt hors limites (montant, taux de 0 à 30 %, durée de 6 à 120 mois) ;
+- choix de menu ou numéro de compte inexistant.
 
-## Automated tests
+## Tests automatiques
 
 ```bash
 python3 -m unittest -v
 ```
 
-The suite (`test_bank.py`, 18 tests) covers invalid amounts, edge
-cases, the savings-account penalty, the blocked account, insufficient
-funds, the transfer with conversion, cancellation and the loan
-calculation.
+La suite (`test_banque.py`, 17 tests) couvre les montants invalides, les
+cas limites, la pénalité du compte épargne, le compte bloqué, les fonds
+insuffisants, le virement avec conversion, l'annulation et le calcul de
+prêt.
 
-## Suggested demonstration
+## Démonstration suggérée
 
-1. Log in with `demo` / `demo1234`, look at the accounts.
-2. Try a withdrawal larger than the balance: the program explains,
-   then asks for a smaller amount again (or `cancel`).
-3. Deposit `10.00` into the main account: the balance summary is
-   displayed before the confirmation.
-4. Transfer `100.00` from the USD account to the CAD account: the
-   received amount is `136.00` CAD at the fixed rate.
-5. Try a deposit into the old blocked account: it is refused and the
-   history does not change.
-6. Log out, then recover access for the `demo` profile
-   (answer: `blue`).
+1. Connectez-vous avec `demo` / `demo1234`, consultez les comptes.
+2. Essayez un retrait plus grand que le solde : le programme explique,
+   puis redemande un montant plus petit (ou `annuler`).
+3. Déposez `10,00` dans le compte principal : le résumé du solde
+   s'affiche avant la confirmation.
+4. Transférez `100,00` du compte USD vers le compte CAD : le montant
+   reçu est de `136,00` CAD au taux fixe.
+5. Essayez un dépôt dans l'ancien compte bloqué : il est refusé et
+   l'historique ne change pas.
+6. Déconnectez-vous, puis récupérez l'accès du profil `demo`
+   (réponse : `bleu`).
 
-## Phone version (iPhone)
+## Version téléphone (iPhone / iOS)
 
-A mobile version usable on iPhone is provided: it is an
-**installable web application** (no Mac or Apple account required).
+Une version mobile utilisable sur iPhone est fournie : c'est une
+**application web installable** (aucun Mac ni compte Apple requis).
 
-On the computer (which must stay on, on the same Wi-Fi as the phone):
+Sur l'ordinateur (qui doit rester allumé, sur le même Wi-Fi que le
+téléphone) :
 
 ```bash
-python3 mobile_server.py --host 0.0.0.0 --port 8000
+python3 serveur_mobile.py --host 0.0.0.0 --port 8000
 ```
 
-On the iPhone, in Safari, open the address displayed by the server
-(e.g. `http://172.30.x.x:8000`), log in with `demo / demo1234`,
-then: **Share → "Add to Home Screen"**. The "Life Bank" icon then
-appears like an app.
+Sur l'iPhone, dans Safari, ouvrir l'adresse affichée par le serveur
+(ex. `http://172.30.x.x:8000`), se connecter avec `demo / demo1234`,
+puis : **Partager → « Sur l'écran d'accueil »**. L'icône « MiniBanque »
+apparaît alors comme une appli.
 
-Files: `mobile_server.py` (small Python server + API) and the
-`mobile/` folder (`index.html`, `style.css`, `app.js`, manifest and
-icons). The phone uses the same `bank.db` database and the same rules
-as the console version: a deposit made on the phone is visible in the
-console program, and vice versa.
+Fichiers : `serveur_mobile.py` (petit serveur Python + API) et le
+dossier `mobile/` (`index.html`, `style.css`, `app.js`, manifeste et
+icônes). Le téléphone utilise la même base `banque.db` et les mêmes
+règles que la version console : un dépôt fait sur le téléphone est
+visible dans le programme en console, et inversement.
 
-Limitations to know: this is a web app, not a native app published on
-the App Store. It is a demo reachable over HTTP on the local network
-only — never expose it to the Internet or enter real data into it.
+Une **version iOS native en SwiftUI** (code complet : connexion,
+comptes, opérations, prêt, conversion) se trouve dans le dossier
+`ios/`, avec un guide Xcode dans `ios/README.md`. Elle se compile avec
+Xcode sur un Mac et parle au même serveur mobile.
 
-## Disclaimer
+Limites à connaître : ce n'est pas une application native publiée sur
+l'App Store (il faudrait un Mac avec Xcode et un compte Apple pour
+cela). C'est une démo accessible en HTTP sur le réseau local seulement
+— ne jamais l'exposer sur Internet ni y saisir de vraies données.
 
-School project with **entirely fictional** data: do not enter any real
-password, card number, personal information or real account. Passwords
-are nevertheless stored in hashed form in the database, and the
-balances do not represent any real money.
+## Avertissement
+
+Projet scolaire avec données **entièrement fictives** : n'inscrivez
+aucun vrai mot de passe, numéro de carte, renseignement personnel ou
+compte réel. Les mots de passe sont malgré tout conservés sous forme
+hachée dans la base, et les soldes ne représentent aucun argent réel.

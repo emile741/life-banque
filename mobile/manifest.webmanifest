@@ -1,8 +1,8 @@
 {
-  "name": "Life Bank — mobile banking app",
-  "short_name": "Life Bank",
-  "description": "Demonstration mobile app to manage fictional accounts. No real money.",
-  "lang": "en-CA",
+  "name": "Life Banque — application bancaire mobile",
+  "short_name": "Life Banque",
+  "description": "Application mobile de démonstration pour gérer des comptes fictifs. Aucun argent réel.",
+  "lang": "fr-CA",
   "start_url": ".",
   "scope": ".",
   "display": "standalone",
