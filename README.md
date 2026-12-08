@@ -31,8 +31,10 @@ pour tester les refus d'opération).
 2. Ouvrir un compte **courant**, **épargne** ou **étudiant**, en dollars
    canadiens (CAD) ou américains (USD), avec ou sans dépôt initial.
 3. Consulter ses soldes et l'historique de chaque compte.
-4. Déposer de l'argent, retirer de l'argent, payer une facture et
-   transférer des fonds entre ses comptes.
+4. Déposer de l'argent, retirer de l'argent, payer une facture (avec
+   date d'échéance facultative) et transférer des fonds entre ses
+   comptes. Chaque paiement de facture ou virement coûte 1,00 de frais
+   d'opération.
 5. Simuler un prêt : mensualité, intérêts totaux, total des
    remboursements et échéancier (aucun montant n'est déposé au compte).
 6. Convertir des CAD/USD, en simulation seulement ou entre deux comptes.
@@ -76,6 +78,8 @@ Validations prévues, entre autres :
 - champs obligatoires vides ou remplis seulement d'espaces ;
 - montants vides, textuels, négatifs, nuls ou à plus de deux décimales
   (les formats `25,50`, `25.50 $` et `1 234,56 CAD` sont acceptés) ;
+- date d'échéance impossible (ex. `2026-02-30`), mal formatée ou déjà
+  passée ;
 - nom d'utilisateur déjà pris (sans tenir compte de la casse) ou avec
   des caractères interdits ;
 - mot de passe trop court ou différent de sa confirmation ;
@@ -95,10 +99,10 @@ Validations prévues, entre autres :
 python3 -m unittest -v
 ```
 
-La suite (`test_banque.py`, 17 tests) couvre les montants invalides, les
+La suite (`test_banque.py`, 20 tests) couvre les montants invalides, les
 cas limites, la pénalité du compte épargne, le compte bloqué, les fonds
-insuffisants, le virement avec conversion, l'annulation et le calcul de
-prêt.
+insuffisants, le virement avec conversion et ses frais, la validation de
+la date d'échéance, l'annulation et le calcul de prêt.
 
 ## Démonstration suggérée
 
@@ -127,7 +131,8 @@ python3 serveur_mobile.py --host 0.0.0.0 --port 8000
 ```
 
 Sur l'iPhone, dans Safari, ouvrir l'adresse affichée par le serveur
-(ex. `http://172.30.x.x:8000`), se connecter avec `demo / demo1234`,
+(ex. `http://172.30.x.x:8000`), se connecter avec `demo / demo1234` ou
+la carte `4556 1234 5678 9010`,
 puis : **Partager → « Sur l'écran d'accueil »**. L'icône « MiniBanque »
 apparaît alors comme une appli.
 

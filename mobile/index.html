@@ -34,9 +34,9 @@
       </div>
       <div id="message-connexion" class="message" role="alert" hidden></div>
 
-      <label for="login-card">Numéro de carte bancaire</label>
-      <input id="login-card" name="cardNumber" inputmode="numeric" autocomplete="cc-number"
-             maxlength="23" value="4556 1234 5678 9010">
+      <label for="login-card">Numéro de carte bancaire ou nom d'utilisateur</label>
+      <input id="login-card" name="identifier" autocomplete="username"
+             value="4556 1234 5678 9010">
 
       <label for="login-password">Mot de passe</label>
       <input id="login-password" name="password" type="password" autocomplete="current-password" value="demo1234">
@@ -119,6 +119,8 @@
         <input id="bill-payee" placeholder="Hydro-Québec (fictif)">
         <label for="bill-reference">Référence (facultatif)</label>
         <input id="bill-reference" placeholder="F-2026-001">
+        <label for="bill-due-date">Date d'échéance (AAAA-MM-JJ, facultatif)</label>
+        <input id="bill-due-date" inputmode="numeric" placeholder="2026-03-15">
         <button id="btn-pay-bill" class="secondaire pleine-largeur" type="button">Payer la facture</button>
 
         <h3>Transférer ou convertir entre mes comptes</h3>

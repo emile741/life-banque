@@ -30,7 +30,7 @@
 
 | Personne | Rôles dans le projet | Temps réel |
 | --- | --- | --- |
-| Moi seul | Analyse, conception, moteur bancaire, interfaces (console, mobile, iOS), validations, tests, logo, documentation | ___ h ___ min |
+| Moi seul | Analyse, conception, moteur bancaire, interfaces (console, mobile, iOS), validations, tests, logo, documentation | 18 h 45 min |
 
 ## Remarques
 

@@ -3,6 +3,7 @@
 
 import tempfile
 import unittest
+from datetime import date, timedelta
 from decimal import Decimal
 from pathlib import Path
 
@@ -169,10 +170,10 @@ class TestBanque(unittest.TestCase):
         op_source, op_destination = self.banque.transferer(
             source.id, destination.id, 10_000, self.utilisateur.id
         )
-        self.assertEqual(op_source.montant_cents, 10_000)
+        self.assertEqual(op_source.montant_cents, 10_100)  # 100,00 + 1,00 de frais
         self.assertEqual(op_destination.montant_cents, 13_600)
         self.assertEqual(op_source.groupe_operation, op_destination.groupe_operation)
-        self.assertEqual(self.compte("Compte USD").solde_cents, 32_000)
+        self.assertEqual(self.compte("Compte USD").solde_cents, 31_900)
         self.assertEqual(self.compte("Compte principal").solde_cents, 138_600)
 
     def test_virement_vers_compte_bloque_est_atomique(self):
@@ -198,6 +199,35 @@ class TestBanque(unittest.TestCase):
                 compte.id, 600, "Fournisseur fictif", "", self.utilisateur.id
             )
         self.assertEqual(self.compte("Petit compte 2").solde_cents, 500)
+
+    def test_frais_operation_facture_et_virement(self):
+        compte = self.compte("Compte principal")
+        avant = compte.solde_cents
+        operation = self.banque.payer_facture(
+            compte.id, 2_000, "Fournisseur fictif", "", self.utilisateur.id
+        )
+        # 20,00 de facture + 1,00 de frais d'opération.
+        self.assertEqual(operation.montant_cents, 2_100)
+        self.assertEqual(
+            self.compte("Compte principal").solde_cents, avant - 2_100
+        )
+
+    def test_date_echeance_validee_et_enregistree(self):
+        for invalide in ["2026-02-30", "15/03/2026", "2020-01-01", ""]:
+            with self.subTest(date=invalide):
+                with self.assertRaises(ValueError):
+                    banque_module.analyser_date(invalide)
+        futur = (date.today() + timedelta(days=30)).isoformat()
+        self.assertEqual(banque_module.analyser_date(futur), futur)
+        compte = self.compte("Compte principal")
+        operation = self.banque.payer_facture(
+            compte.id, 1_000, "Fournisseur fictif", "F-1", self.utilisateur.id, futur
+        )
+        self.assertEqual(operation.date_echeance, futur)
+        with self.assertRaises(ValueError):
+            self.banque.payer_facture(
+                compte.id, 1_000, "Fournisseur", "", self.utilisateur.id, "2026-02-30"
+            )
 
 
 class TestInterface(unittest.TestCase):

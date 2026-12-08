@@ -248,26 +248,34 @@ async function gererMontantEtOperation(bouton, chemin, construireCorps, confirme
 
 // Formatage automatique du numéro de carte en groupes de quatre.
 $("login-card").addEventListener("input", (evenement) => {
-  const chiffres = evenement.target.value.replace(/\D/g, "").slice(0, 19);
+  const valeur = evenement.target.value;
+  if (!/^[\d\s]*$/.test(valeur)) return; // ne pas toucher à un nom d'utilisateur
+  const chiffres = valeur.replace(/\D/g, "").slice(0, 19);
   evenement.target.value = chiffres.replace(/(\d{4})(?=\d)/g, "$1 ");
 });
 
 $("btn-login").addEventListener("click", async () => {
   const element = $("message-connexion");
   masquerMessage(element);
-  const numeroCarte = $("login-card").value.replace(/\D/g, "");
-  if (numeroCarte.length < 13) {
+  const identifiant = $("login-card").value.trim();
+  const estCarte = /^[\d\s-]+$/.test(identifiant);
+  const numeroCarte = identifiant.replace(/\D/g, "");
+  if (estCarte && numeroCarte.length < 13) {
     afficherMessage(element, "Numéro de carte invalide : il doit avoir au moins 13 chiffres. Exemple de démo : 4556 1234 5678 9010");
+    $("login-card").focus();
+    return;
+  }
+  if (!estCarte && identifiant.length < 3) {
+    afficherMessage(element, "Entre ton nom d'utilisateur (3 caractères minimum) ou ton numéro de carte.");
     $("login-card").focus();
     return;
   }
   const bouton = $("btn-login");
   bouton.disabled = true;
   try {
-    const donnees = await postJSON("/api/login", {
-      cardNumber: numeroCarte,
-      password: $("login-password").value,
-    });
+    const donnees = await postJSON("/api/login", estCarte
+      ? { cardNumber: numeroCarte, password: $("login-password").value }
+      : { username: identifiant, password: $("login-password").value });
     entrerDansApplication(donnees);
   } catch (erreur) {
     afficherMessage(element, erreur.message);
@@ -388,6 +396,7 @@ $("btn-pay-bill").addEventListener("click", async (evenement) => {
   if (erreurMontant) { afficherMessage(element, erreurMontant); $("op-amount").focus(); return; }
   if (!window.confirm(
     `Payer ${montant} ${compte.devise} à ${payee} depuis « ${compte.nom} » ?\n` +
+    `Frais d'opération : 1,00 ${compte.devise}\n` +
     `Solde actuel : ${formaterArgent(compte.soldeCents, compte.devise)}`
   )) return;
   bouton.disabled = true;
@@ -397,6 +406,7 @@ $("btn-pay-bill").addEventListener("click", async (evenement) => {
       amount: montant,
       payee,
       reference: $("bill-reference").value.trim(),
+      dueDate: $("bill-due-date").value.trim(),
     });
     afficherMessage(element, donnees.message, "succes");
     rendreComptes(donnees.comptes, compte.id);
@@ -422,6 +432,7 @@ $("btn-transfer").addEventListener("click", async (evenement) => {
     `${conversion ? "Convertir/transférer" : "Transférer"} ${montant} ${source.devise} ?\n` +
     `De : ${source.nom}\nVers : ${destination.nom} (${destination.devise})\n` +
     (conversion ? "Le montant reçu sera converti au taux fixe 1 USD = 1,36 CAD.\n" : "") +
+    `Frais d'opération : 1,00 ${source.devise}\n` +
     `Solde source actuel : ${formaterArgent(source.soldeCents, source.devise)}`
   )) return;
   bouton.disabled = true;

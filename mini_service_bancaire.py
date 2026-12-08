@@ -32,7 +32,7 @@ import sys
 import unicodedata
 import uuid
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from pathlib import Path
 
@@ -46,6 +46,7 @@ DEMO_NUMERO_CARTE = "4556123456789010"  # carte fictive de démonstration
 MONTANT_MAX_CENTS = 100_000_000      # 1 000 000,00 par opération
 PRET_MAX_CENTS = 5_000_000           # 50 000,00
 TAUX_PRET_MAX = Decimal("30")        # 30 % par année
+FRAIS_OPERATION_CENTS = 100          # 1,00 de frais par paiement de facture ou virement
 
 # Règles propres à chaque type de compte.
 # Les montants sont en cents de la devise du compte.
@@ -143,6 +144,7 @@ class Operation:
     groupe_operation: str | None = None
     contrepartie_nom: str | None = None
     taux_conversion: str | None = None
+    date_echeance: str | None = None
 
 
 @dataclass
@@ -222,6 +224,30 @@ def parse_amount_cents(texte: str, *, autoriser_zero: bool = False) -> int:
             f"{format_money(MONTANT_MAX_CENTS)}. Réessaie avec un montant plus petit."
         )
     return cents
+
+
+def analyser_date(texte: str) -> str:
+    """
+    Valide une date réelle au format AAAA-MM-JJ (une date impossible comme
+    2026-02-30 est refusée) et la retourne sous forme ISO.
+    """
+    brut = str(texte or "").strip()
+    if not brut:
+        raise ValueError(
+            "La date est vide. Format attendu : AAAA-MM-JJ, par exemple 2026-03-15."
+        )
+    try:
+        valeur = date.fromisoformat(brut)
+    except ValueError:
+        raise ValueError(
+            f"« {brut} » n'est pas une date valide. Format attendu : AAAA-MM-JJ, "
+            "par exemple 2026-03-15 (et le jour doit exister dans le mois)."
+        ) from None
+    if valeur < date.today():
+        raise ValueError("La date d'échéance ne peut pas être dans le passé.")
+    if valeur > date.today() + timedelta(days=365 * 5):
+        raise ValueError("La date d'échéance est trop éloignée (5 ans maximum).")
+    return valeur.isoformat()
 
 
 def convertir_cents(montant_cents: int, devise_source: str, devise_destination: str) -> int:
@@ -409,7 +435,8 @@ CREATE TABLE IF NOT EXISTS operations (
     date_operation TEXT NOT NULL,
     groupe_operation TEXT,
     contrepartie_nom TEXT,
-    taux_conversion TEXT
+    taux_conversion TEXT,
+    date_echeance TEXT
 );
 
 CREATE TABLE IF NOT EXISTS demandes_pret (
@@ -439,6 +466,7 @@ class Banque:
         self.conn.executescript(SCHEMA_SQL)
         self.conn.commit()
         self._assurer_colonne_carte()
+        self._assurer_colonne_echeance()
         self._creer_donnees_demo_si_vide()
 
     def fermer(self) -> None:
@@ -462,6 +490,18 @@ class Banque:
                 "AND (numero_carte IS NULL OR numero_carte = '')",
                 (DEMO_NUMERO_CARTE,),
             )
+
+    def _assurer_colonne_echeance(self) -> None:
+        """Ajoute la colonne d'échéance aux bases créées avant cette fonction."""
+        colonnes = {
+            ligne["name"]
+            for ligne in self.conn.execute("PRAGMA table_info(operations)")
+        }
+        if "date_echeance" not in colonnes:
+            with self.conn:
+                self.conn.execute(
+                    "ALTER TABLE operations ADD COLUMN date_echeance TEXT"
+                )
 
     # -- fabrique d'objets ---------------------------------------------
 
@@ -495,6 +535,7 @@ class Banque:
             groupe_operation=ligne["groupe_operation"],
             contrepartie_nom=ligne["contrepartie_nom"],
             taux_conversion=ligne["taux_conversion"],
+            date_echeance=ligne["date_echeance"],
         )
 
     def _compte_ou_erreur(
@@ -839,12 +880,12 @@ class Banque:
     # -- règles de débit (fonds, limite, pénalité) ------------------------
 
     def calculer_debit(
-        self, compte: Compte, montant_cents: int
+        self, compte: Compte, montant_cents: int, frais_cents: int = 0
     ) -> tuple[int, int, int]:
         """
         Retourne (pénalité, débit total, solde après) pour un débit du
-        montant demandé. Lève ErreurBancaire sans rien modifier si le
-        retrait est impossible.
+        montant demandé, frais éventuels inclus. Lève ErreurBancaire sans
+        rien modifier si le retrait est impossible.
         """
         if montant_cents <= 0:
             raise ErreurBancaire("Le montant doit être supérieur à zéro.")
@@ -880,7 +921,16 @@ class Banque:
                 f"minimal de {format_money(compte.solde_minimum_cents, compte.devise)}. "
                 "Réessaie avec un montant plus petit ou tape « annuler »."
             )
-        return penalite, montant_cents + penalite, apres_sans_penalite - penalite
+        total = montant_cents + penalite + frais_cents
+        apres = apres_sans_penalite - penalite - frais_cents
+        if apres < 0:
+            raise ErreurBancaire(
+                "Solde insuffisant pour couvrir les frais d'opération de "
+                f"{format_money(frais_cents, compte.devise)} en plus du montant "
+                "et de la pénalité éventuelle. "
+                "Réessaie avec un montant plus petit ou tape « annuler »."
+            )
+        return penalite, total, apres
 
     def _enregistrer_operation(
         self,
@@ -894,14 +944,16 @@ class Banque:
         groupe_operation: str | None = None,
         contrepartie_nom: str | None = None,
         taux_conversion: str | None = None,
+        date_echeance: str | None = None,
     ) -> int:
         curseur = self.conn.execute(
             """
             INSERT INTO operations
                 (compte_id, type_operation, montant_cents, solde_avant_cents,
                  solde_apres_cents, description, devise, date_operation,
-                 groupe_operation, contrepartie_nom, taux_conversion)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                 groupe_operation, contrepartie_nom, taux_conversion,
+                 date_echeance)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 compte_id,
@@ -915,6 +967,7 @@ class Banque:
                 groupe_operation,
                 contrepartie_nom,
                 taux_conversion,
+                date_echeance,
             ),
         )
         return curseur.lastrowid
@@ -974,6 +1027,7 @@ class Banque:
         beneficiaire: str,
         reference: str = "",
         utilisateur_id: int | None = None,
+        date_echeance: str | None = None,
     ) -> Operation:
         beneficiaire = beneficiaire.strip()
         reference = reference.strip()
@@ -983,13 +1037,19 @@ class Banque:
             )
         if len(reference) > 30:
             raise ErreurBancaire("La référence de la facture doit avoir au plus 30 caractères.")
+        if date_echeance:
+            date_echeance = analyser_date(date_echeance)
         description = f"Paiement de facture à {beneficiaire}"
         if reference:
             description += f" (réf. {reference})"
+        if date_echeance:
+            description += f" (échéance {date_echeance})"
 
         with self.conn:
             compte = self._compte_ou_erreur(compte_id, utilisateur_id)
-            _penalite, total_debite, apres = self.calculer_debit(compte, montant_cents)
+            _penalite, total_debite, apres = self.calculer_debit(
+                compte, montant_cents, FRAIS_OPERATION_CENTS
+            )
             self.conn.execute(
                 "UPDATE comptes SET solde_cents = ? WHERE id = ?",
                 (apres, compte_id),
@@ -997,7 +1057,7 @@ class Banque:
             operation_id = self._enregistrer_operation(
                 compte_id, "paiement_facture", total_debite,
                 compte.solde_cents, apres, description, compte.devise,
-                contrepartie_nom=beneficiaire,
+                contrepartie_nom=beneficiaire, date_echeance=date_echeance,
             )
         return self._operation_par_id(operation_id)
 
@@ -1030,8 +1090,8 @@ class Banque:
             destination = self._compte_ou_erreur(
                 compte_destination_id, utilisateur_id
             )
-            _penalite, _total, apres_source = self.calculer_debit(
-                source, montant_source_cents
+            _penalite, total_source, apres_source = self.calculer_debit(
+                source, montant_source_cents, FRAIS_OPERATION_CENTS
             )
             if destination.statut != "actif":
                 raise ErreurBancaire(
@@ -1065,7 +1125,7 @@ class Banque:
                 (apres_destination, destination.id),
             )
             operation_source = self._enregistrer_operation(
-                source.id, type_sortant, montant_source_cents,
+                source.id, type_sortant, total_source,
                 source.solde_cents, apres_source,
                 f"{etiquette_sortante} {destination.nom}",
                 source.devise, groupe_operation=groupe,
@@ -1276,6 +1336,18 @@ class InterfaceBancaire:
                 )
                 continue
             return taux
+
+    def demander_date(self, prompt: str, *, obligatoire: bool = False) -> str | None:
+        while True:
+            brut = self._lire(prompt)
+            self._verifier_annulation(brut)
+            texte = brut.strip()
+            if not texte and not obligatoire:
+                return None
+            try:
+                return analyser_date(texte)
+            except ValueError as erreur:
+                self.output_fn(f"Date invalide : {erreur}")
 
     def demander_choix(self, prompt: str, options: dict[str, str]) -> str:
         for cle, libelle in options.items():
@@ -1608,13 +1680,15 @@ class InterfaceBancaire:
         return compte
 
     def _valider_debit_avec_saisie(
-        self, compte: Compte, prompt_montant: str
+        self, compte: Compte, prompt_montant: str, frais_cents: int = 0
     ) -> tuple[int, int, int, int]:
         """Redemande le montant tant qu'il viole les règles du compte."""
         while True:
             montant = self.demander_montant(prompt_montant)
             try:
-                penalite, total, apres = self.banque.calculer_debit(compte, montant)
+                penalite, total, apres = self.banque.calculer_debit(
+                    compte, montant, frais_cents
+                )
             except ErreurBancaire as erreur:
                 self.output_fn(str(erreur))
                 continue
@@ -1628,6 +1702,7 @@ class InterfaceBancaire:
         penalite: int,
         apres: int,
         details: str = "",
+        frais: int = 0,
     ) -> str:
         lignes = [
             f"{titre} :",
@@ -1638,6 +1713,10 @@ class InterfaceBancaire:
             lignes.append(
                 f"  Pénalité (solde sous le minimum) : "
                 f"{format_money(penalite, compte.devise)}"
+            )
+        if frais:
+            lignes.append(
+                f"  Frais d'opération : {format_money(frais, compte.devise)}"
             )
         if details:
             lignes.append(f"  {details}")
@@ -1795,20 +1874,27 @@ class InterfaceBancaire:
                 self.output_fn("Référence trop longue : 30 caractères maximum. Réessaie ou tape « annuler ».")
                 continue
             break
+        date_echeance = self.demander_date(
+            "Date d'échéance de la facture (AAAA-MM-JJ, vide = aucune) : "
+        )
         montant, penalite, _total, apres = self._valider_debit_avec_saisie(
-            compte, "Montant de la facture : "
+            compte, "Montant de la facture : ", FRAIS_OPERATION_CENTS
         )
         details = f"Bénéficiaire : {beneficiaire}"
         if reference:
             details += f" | Référence : {reference}"
+        if date_echeance:
+            details += f" | Échéance : {date_echeance}"
         resume = self._resume_debit(
-            "Résumé du paiement de facture", compte, montant, penalite, apres, details
+            "Résumé du paiement de facture", compte, montant, penalite, apres,
+            details, frais=FRAIS_OPERATION_CENTS,
         )
         if not self.confirmer(resume):
             self.output_fn("Paiement annulé : le solde est inchangé.")
             return
         operation = self.banque.payer_facture(
-            compte.id, montant, beneficiaire, reference, utilisateur.id
+            compte.id, montant, beneficiaire, reference, utilisateur.id,
+            date_echeance,
         )
         self.output_fn(
             f"Facture payée avec succès. Nouveau solde : "
@@ -1833,7 +1919,8 @@ class InterfaceBancaire:
             return
 
         montant, penalite, _total, apres_source = self._valider_debit_avec_saisie(
-            source, f"Montant à transférer (en {source.devise}) : "
+            source, f"Montant à transférer (en {source.devise}) : ",
+            FRAIS_OPERATION_CENTS,
         )
         montant_dest = convertir_cents(montant, source.devise, destination.devise)
         apres_dest = destination.solde_cents + montant_dest
@@ -1853,6 +1940,9 @@ class InterfaceBancaire:
             lignes.append(
                 f"  Pénalité sur la source : {format_money(penalite, source.devise)}"
             )
+        lignes.append(
+            f"  Frais d'opération : {format_money(FRAIS_OPERATION_CENTS, source.devise)}"
+        )
         lignes.append(
             f"  Solde source après : {format_money(apres_source, source.devise)}"
         )

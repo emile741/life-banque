@@ -35,6 +35,7 @@ from mini_service_bancaire import (
     TAUX_CAD_POUR_USD,
     Banque,
     ErreurBancaire,
+    analyser_date,
     calculer_pret,
     convertir_cents,
     formater_numero_carte,
@@ -468,10 +469,17 @@ class Gestionnaire(BaseHTTPRequestHandler):
         montant = self.montant_depuis(corps)
         beneficiaire = self.champ_requis(corps, "payee")
         reference = str(corps.get("reference") or "").strip()
+        date_echeance = str(corps.get("dueDate") or "").strip() or None
+        if date_echeance:
+            try:
+                date_echeance = analyser_date(date_echeance)
+            except ValueError as erreur:
+                raise ErreurAPI(400, str(erreur)) from None
 
         def action(banque: Banque):
             operation = banque.payer_facture(
-                compte_id, montant, beneficiaire, reference, utilisateur_id
+                compte_id, montant, beneficiaire, reference, utilisateur_id,
+                date_echeance,
             )
             return self._reponse_avec_comptes(
                 banque, utilisateur_id, "Facture payée avec succès.",
